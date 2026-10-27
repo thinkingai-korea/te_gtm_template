@@ -224,6 +224,14 @@ ___TEMPLATE_PARAMETERS___
         ]
       },
       {
+        "type": "CHECKBOX",
+        "name": "useSubInstance",
+        "checkboxText": "🧩 페이지에 이미 있는 SDK에 하위 인스턴스로 붙이기",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "페이지가 이미 자체 SDK(window.thinkingdata)를 초기화해 다른 프로젝트로 보내고 있을 때 켭니다. SDK를 다시 불러오지 않고 initInstance로 이 App ID 전용 하위 인스턴스(thinkingdata.gtmSub)를 만듭니다. 페이지의 계정 ID·공통 속성은 이어받지 않고 자동 수집은 끕니다. 페이지 SDK가 초기화된 뒤에 실행돼야 하므로, 이 태그를 이벤트 태그의 '태그 순서 → 설정 태그'로 지정하는 것을 권장합니다."
+      },
+      {
         "type": "GROUP",
         "name": "autoTrackGroup",
         "displayName": "🤖 자동 수집 설정",
@@ -537,6 +545,21 @@ ___TEMPLATE_PARAMETERS___
           "^[a-zA-Z_$][a-zA-Z0-9_$]*$"
         ],
         "errorMessage": "❌ 올바른 JavaScript 변수명이 아닙니다. 영문자로 시작하고 영문자, 숫자, 언더스코어만 사용 가능합니다."
+      }
+    ]
+  },
+  {
+    "type": "CHECKBOX",
+    "name": "sendToSubInstance",
+    "checkboxText": "🧩 하위 인스턴스로 보내기 (thinkingdata.gtmSub)",
+    "simpleValueType": true,
+    "defaultValue": false,
+    "help": "초기화 태그에서 '하위 인스턴스로 붙이기'를 켰을 때 사용합니다. 켜면 위 인스턴스 이름은 무시하고 하위 인스턴스로만 보냅니다. 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않고 실패 처리합니다.",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "init",
+        "type": "NOT_EQUALS"
       }
     ]
   },
@@ -1388,6 +1411,9 @@ const copyFromDataLayer = require('copyFromDataLayer');
 const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
 const SERVER_URL_DEFAULT = 'https://te-receiver-naver.thinkingdata.kr/sync_js';
 const INSTANCE_NAME_DEFAULT = 'ta';
+const SUB_INSTANCE_NAME = 'gtmSub';
+const SUB_INSTANCE_PATH = 'thinkingdata.' + SUB_INSTANCE_NAME;
+const SUB_INSTANCE_APPID_PATH = SUB_INSTANCE_PATH + '.config.appId';
 const LOG_PREFIX = '[TE All-in-One] ';
 const STORAGE_PREFIX = 'te_';
 const INSTANCES_STORAGE_KEY = STORAGE_PREFIX + 'instances';
@@ -1658,6 +1684,41 @@ function initializeTE() {
   });
 }
 
+/**
+ * 페이지 SDK(window.thinkingdata)에 하위 인스턴스를 붙인다 — SDK를 다시 불러오거나 init 하지 않는다.
+ * 계정 ID·공통 속성은 이어받지 않고 자동 수집은 끈다.
+ * 있는지 확인은 객체 대신 appId 문자열로 한다 — copyFromWindow 는 깊은 복사라 SDK 객체는 제대로 안 넘어올 수 있다.
+ */
+function initializeSubInstance() {
+  const existingAppId = copyFromWindow(SUB_INSTANCE_APPID_PATH);
+  if (existingAppId) {
+    if (existingAppId !== data.appId) {
+      return fail(SUB_INSTANCE_PATH + ' already exists for another App ID: ' + existingAppId);
+    }
+    log('Sub instance already exists: ' + SUB_INSTANCE_PATH);
+    success('Sub instance already exists');
+    return;
+  }
+  if (!copyFromWindow('thinkingdata.config.appId')) {
+    return fail('Page SDK (window.thinkingdata) is not initialized yet. Sub instance needs it.');
+  }
+
+  const config = {
+    appId: data.appId,
+    serverUrl: data.serverUrl || SERVER_URL_DEFAULT,
+    accountId: '',
+    superProperties: {},
+    autoTrack: { pageShow: false, pageHide: false, pageView: false, pageClick: false }
+  };
+  callInWindow('thinkingdata.initInstance', SUB_INSTANCE_NAME, config);
+
+  if (copyFromWindow(SUB_INSTANCE_APPID_PATH) !== data.appId) {
+    return fail('initInstance did not create ' + SUB_INSTANCE_PATH);
+  }
+  log('Sub instance created: ' + SUB_INSTANCE_PATH);
+  success('Sub instance created');
+}
+
 // =============================================================================
 // 이벤트 전송 실행
 // =============================================================================
@@ -1887,6 +1948,12 @@ function executeEventSending() {
 // =============================================================================
 
 function callTE1(method, arg1) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   // window.ta가 없으면 thinkingdata를 직접 사용
@@ -1903,6 +1970,12 @@ function callTE1(method, arg1) {
 }
 
 function callTE2(method, arg1, arg2) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1, arg2);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -1918,6 +1991,12 @@ function callTE2(method, arg1, arg2) {
 }
 
 function callTE3(method, arg1, arg2, arg3) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1, arg2, arg3);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
 
   const actualInstance = copyFromWindow(instanceName);
@@ -1933,6 +2012,12 @@ function callTE3(method, arg1, arg2, arg3) {
 }
 
 function callTE0(method) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -1956,7 +2041,18 @@ function callTE0(method) {
 // =============================================================================
 
 if (data.tagType === 'init') {
-  initializeTE();
+  if (data.useSubInstance) {
+    initializeSubInstance();
+  } else {
+    initializeTE();
+  }
+} else if (data.sendToSubInstance) {
+  // 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않는다 — 다른 프로젝트로 새는 것을 막는다
+  if (copyFromWindow(SUB_INSTANCE_APPID_PATH)) {
+    executeEventSending();
+  } else {
+    fail('Sub instance not found: ' + SUB_INSTANCE_PATH + '. Run the init tag with sub instance option first.');
+  }
 } else {
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   const sdkCheck = checkSDKAvailability(instanceName);
@@ -3681,7 +3777,28 @@ ___WEB_PERMISSIONS___
                   { "type": 8, "boolean": false },
                   { "type": 8, "boolean": true }
                 ]
-              }
+              },
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.autoTrackSinglePage"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.login"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.logout"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.quick"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setPageProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.track"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackFirst"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackLink"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackOverwrite"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackUpdate"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userAdd"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userAppend"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userDelete"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSet"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSetOnce"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUniqAppend"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUnset"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
             ]
           }
         }
