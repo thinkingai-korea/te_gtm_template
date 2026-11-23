@@ -1358,6 +1358,14 @@ ___TEMPLATE_PARAMETERS___
         "simpleValueType": true,
         "help": "🔍 개발 환경에서 태그 실행 상태를 확인할 때 사용하세요. \u003cbr\u003e⚠️ 운영 환경에서는 비활성화하는 것을 권장합니다. \u003cbr\u003e📝 브라우저 개발자 도구 콘솔에서 확인 가능",
         "defaultValue": false
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "keepRawValues",
+        "checkboxText": "🔢 속성 값을 바꾸지 않고 그대로 보내기",
+        "simpleValueType": true,
+        "help": "켜면 속성 표의 값을 숫자·true/false 로 바꾸지 않고 변수 값의 타입 그대로 보냅니다. \u003cbr\u003e💡 데이터 영역 변수처럼 타입이 정해진 값을 넘길 때 켭니다(예: 숫자로만 된 SKU 를 글자로 유지). \u003cbr\u003e⚠️ 켜면 표에 직접 입력한 값은 모두 글자로 갑니다.",
+        "defaultValue": false
       }
     ]
   }
@@ -1454,6 +1462,10 @@ log('Starting execution with tag type: ' + data.tagType);
 
 function normalize(value) {
   if (value === null || value === undefined) {
+    return value;
+  }
+  // 「속성 값을 바꾸지 않고 그대로 보내기」: 변수 값의 타입(글자·숫자·목록)을 그대로 둔다
+  if (data.keepRawValues) {
     return value;
   }
   

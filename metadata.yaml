@@ -3,6 +3,11 @@ documentation: "https://github.com/wo123kr/te_gtm_template/blob/main/README.md"
 versions:
   - sha: "main" # Will be updated by the build script
     changeNotes: |
+      ## 🚀 Thinking Engine All-in-One Template v2.2.0
+
+      ### 🆕 v2.2.0
+      - **keepRawValues (global setting)**: opt-in checkbox to send property values exactly as the variable provides them (no automatic string-to-number/boolean conversion). Off by default, so existing tags behave the same.
+
       ## 🚀 Thinking Engine All-in-One Template v2.1.0
 
       ### 🆕 v2.1.0 — JS SDK v2.5.x Support

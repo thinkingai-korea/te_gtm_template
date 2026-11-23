@@ -13,10 +13,11 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **🖱️ Clicks & SPA** *(new in v2.1.0)*: `trackLink` (click listeners by tag / class / id), `autoTrackSinglePage` (re-trigger page view on SPA route changes)
 - **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel`, `userDelete`, `userAppend`, `userUniqAppend`
 - **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties`, `clearSuperProperties`, `setPageProperty`
+- **🔢 Keep raw values** *(new in v2.2.0)*: global setting to send property values with the variable's own type (no string-to-number conversion), off by default
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
-- Stable. Template version **2.1.0** (see [metadata.yaml](metadata.yaml) change notes).
+- Stable. Template version **2.2.0** (see [metadata.yaml](metadata.yaml) change notes).
 - Last commit: 2026-06-14.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
