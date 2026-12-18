@@ -108,29 +108,31 @@ Turn them on in the init tag's **🧩 운영·실험 모듈 (AE)** group. After 
 | A/B experiments | `experiment/1.0.0/tdexperiment.umd.min.js` |
 | Client-triggered engage tasks | `strategy/1.3.0/tdstrategy.umd.min.js` |
 
-The modules attach to the analytics SDK the init tag created (`TDApp.init` is not used, so the analytics SDK is not initialized twice). They are not available with the sub-instance option.
+The modules attach to the analytics SDK the init tag created (`TDApp.init` is not used, so the analytics SDK is not initialized twice). They are not available with the sub-instance option. Each module is attached once per page: a later init tag can turn on a module an earlier init tag left off.
 
 dataLayer events pushed by the template:
 
 | Event | When | Data |
 |---|---|---|
 | `te_experiment_ready` | experiment values fetched | – |
-| `te_experiment_error` | experiment fetch failed | `te_experiment_error.code`, `.message` |
+| `te_experiment_error` | the server answered with an error code, or a module file failed to load (`code: module_load_failed`) | `te_experiment_error.code`, `.message` |
 | `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
-| `te_strategy_trigger` | an engage task was triggered | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
+| `te_strategy_trigger` | an engage task was triggered (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
 | `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
+
+The events go to the default `dataLayer`. In a container with a renamed data layer, GTM triggers won't see them.
 
 Experiment setup:
 ```
 Init tag:    ☑ 🧪 A/B 실험 모듈 켜기   ☑ 값을 읽을 때 노출 이벤트 자동 전송
-Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_experiment_ready)
+Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_experiment_ready + Page Path where the experiment is shown)
              button_color | 글자,  discount | 숫자
 Variable:    Data Layer Variable  te_experiment.button_color
 ```
-- With automatic exposure on, reading a value records the exposure event. Read values only where the experiment is actually shown. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
-- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content) or hide the element until `te_experiment_ready`.
+- Automatic exposure is on by default (same as the SDK): reading a value records the exposure, and the tag reads every feature in its table. Fire the tag only on pages where the experiment is shown, and put only features shown on the same screen in one tag. Otherwise visitors who never saw the variant are counted. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
+- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): when the request never completes (network error, ad blocker), neither event fires.
 
-Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigger` and render `te_strategy.content` (e.g. a popup). **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
+Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigger` and render `te_strategy.content` (e.g. a popup). The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it. **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
 ### Best practices
 - Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.

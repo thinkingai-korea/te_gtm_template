@@ -525,7 +525,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 오류 코드로 답하거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ 네트워크 오류·광고 차단으로 요청이 끝나지 않으면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
           },
           {
             "type": "CHECKBOX",
@@ -533,7 +533,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "값을 읽을 때 노출 이벤트 자동 전송 (automaticExposureTracking)",
             "simpleValueType": true,
             "defaultValue": true,
-            "help": "켜 두면 [실험 값 읽기] 태그가 값을 읽을 때 노출 이벤트가 자동으로 수집됩니다.\u003cbr\u003e💡 실험 화면을 실제로 보여 준 때를 따로 기록하려면 끄고 [실험 노출 이벤트] 태그를 실행하세요.",
+            "help": "켜 두면 [실험 값 읽기] 태그가 값을 읽을 때 노출 이벤트가 자동으로 수집됩니다(SDK 기본값). 그 태그는 실험을 실제로 보여 주는 페이지에서만 실행되게 트리거 조건을 거세요.\u003cbr\u003e💡 실험 화면을 실제로 보여 준 때를 따로 기록하려면 끄고 [실험 노출 이벤트] 태그를 실행하세요.",
             "enablingConditions": [
               {
                 "paramName": "enableExperiment",
@@ -548,7 +548,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다."
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다."
           },
           {
             "type": "CHECKBOX",
@@ -1494,7 +1494,7 @@ ___TEMPLATE_PARAMETERS___
             ]
           }
         ],
-        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
+        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다.\u003cbr\u003e💡 노출 자동 전송이 켜져 있으면 표의 피처를 모두 읽으면서 노출이 기록됩니다. 한 태그에는 같은 화면에 보이는 피처만 넣으세요.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
         "newRowButtonText": "➕ 피처 추가"
       },
       {
@@ -1792,7 +1792,10 @@ function initializeTE() {
   
   if (isInstanceInitialized(instanceName)) {
     log('Instance already initialized: ' + instanceName);
-    success('Instance already initialized');
+    // 모듈은 인스턴스와 따로 확인한다 — 앞 init 태그가 켜지 않은 모듈을 이 태그가 켜면 붙인다
+    initializeModules(function() {
+      success('Instance already initialized');
+    });
     return;
   }
   
@@ -1936,13 +1939,20 @@ function loadModuleScript(url, moduleName, dataLayerPush, callback) {
   }, url);
 }
 
-function startExperimentModule(serverUrl, dataLayerPush, next) {
-  if (!data.enableExperiment) {
+// 실험 값을 기다리는 쪽(요소 숨김 등)이 끝을 알 수 있게, 파일을 못 받은 경우도 te_experiment_error 로 알린다
+function pushExperimentLoadError(dataLayerPush, url) {
+  dataLayerPush({event: 'te_experiment_error', te_experiment_error: {code: 'module_load_failed', message: url}});
+}
+
+function startExperimentModule(enabled, serverUrl, dataLayerPush, next) {
+  if (!enabled) {
     next();
     return;
   }
   loadModuleScript(EXPERIMENT_URL, 'TDExperiment', dataLayerPush, function(loaded) {
-    if (loaded) {
+    if (!loaded) {
+      pushExperimentLoadError(dataLayerPush, EXPERIMENT_URL);
+    } else {
       callInWindow('TDExperiment.init', {
         appId: data.appId,
         serverUrl: serverUrl,
@@ -1963,8 +1973,8 @@ function startExperimentModule(serverUrl, dataLayerPush, next) {
   });
 }
 
-function startStrategyModule(serverUrl, dataLayerPush, next) {
-  if (!data.enableStrategy) {
+function startStrategyModule(enabled, serverUrl, dataLayerPush, next) {
+  if (!enabled) {
     next();
     return;
   }
@@ -1975,6 +1985,8 @@ function startStrategyModule(serverUrl, dataLayerPush, next) {
         serverUrl: serverUrl,
         enableLog: !!data.enableSdkLogging,
         triggerListener: function(result) {
+          // GTM 데이터 모델은 객체를 합친다 — 앞 작업의 content 키가 남지 않게 먼저 비운다
+          dataLayerPush({te_strategy: null});
           dataLayerPush({event: 'te_strategy_trigger', te_strategy: result});
         }
       };
@@ -1988,29 +2000,40 @@ function startStrategyModule(serverUrl, dataLayerPush, next) {
   });
 }
 
+// 페이지에서 그 모듈을 처음 붙이는 태그면 true. 모듈마다 따로 세므로 앞 태그가 실험만 켰어도 뒤 태그가 운영을 붙일 수 있다.
+function claimModule(moduleKey) {
+  const storageKey = MODULES_STORAGE_KEY + '_' + moduleKey;
+  if (templateStorage.getItem(storageKey) === 'true') {
+    log('Module already initialized: ' + moduleKey);
+    return false;
+  }
+  templateStorage.setItem(storageKey, 'true');
+  return true;
+}
+
 function initializeModules(done) {
-  if (!data.enableExperiment && !data.enableStrategy) {
+  const startExperiment = !!data.enableExperiment && claimModule('experiment');
+  const startStrategy = !!data.enableStrategy && claimModule('strategy');
+  if (!startExperiment && !startStrategy) {
     done();
     return;
   }
-  if (templateStorage.getItem(MODULES_STORAGE_KEY) === 'true') {
-    log('Modules already initialized');
-    done();
-    return;
-  }
-  templateStorage.setItem(MODULES_STORAGE_KEY, 'true');
 
   const dataLayerPush = createQueue('dataLayer');
   // 분석 SDK 가 정리한 기본 주소(경로 /sync_js 를 뗀 것). 없으면 입력값 — 모듈 SDK 도 경로를 떼어 쓴다.
   const serverUrl = copyFromWindow('thinkingdata.config.originalUrl') || data.serverUrl || SERVER_URL_DEFAULT;
 
+  // 구성 센터 파일은 injectScript 의 cacheToken 으로 페이지에서 한 번만 받는다
   loadModuleScript(REMOTE_CONFIG_URL, 'TDRemoteConfig', dataLayerPush, function(loaded) {
     if (!loaded) {
+      if (startExperiment) {
+        pushExperimentLoadError(dataLayerPush, REMOTE_CONFIG_URL);
+      }
       done();
       return;
     }
-    startExperimentModule(serverUrl, dataLayerPush, function() {
-      startStrategyModule(serverUrl, dataLayerPush, done);
+    startExperimentModule(startExperiment, serverUrl, dataLayerPush, function() {
+      startStrategyModule(startStrategy, serverUrl, dataLayerPush, done);
     });
   });
 }
