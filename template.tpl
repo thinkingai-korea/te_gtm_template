@@ -129,6 +129,14 @@ ___TEMPLATE_PARAMETERS___
       {
         "value": "setPageProperty",
         "displayValue": "🌍 페이지 공통 속성 설정 (setPageProperty)"
+      },
+      {
+        "value": "experimentValue",
+        "displayValue": "🧪 실험 값 읽기 → dataLayer (TDExperiment)"
+      },
+      {
+        "value": "experimentExposure",
+        "displayValue": "🧪 실험 노출 이벤트 (TDExperiment.exposure)"
       }
     ],
     "simpleValueType": true,
@@ -497,6 +505,67 @@ ___TEMPLATE_PARAMETERS___
           }
         ],
         "help": "🔒 규제 준수 또는 비즈니스 요구사항에 따라 특정 프리셋 속성의 수집을 차단할 수 있습니다. \u003cbr\u003e⚠️ 디바이스 ID를 비활성화한 경우, 최초 이벤트(First Event) 사용 시 반드시 first_check_id를 설정해야 합니다."
+      },
+      {
+        "type": "GROUP",
+        "name": "modulesGroup",
+        "displayName": "🧩 운영·실험 모듈 (AE)",
+        "groupStyle": "ZIPPY_CLOSED",
+        "enablingConditions": [
+          {
+            "paramName": "useSubInstance",
+            "paramValue": false,
+            "type": "EQUALS"
+          }
+        ],
+        "subParams": [
+          {
+            "type": "CHECKBOX",
+            "name": "enableExperiment",
+            "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "experimentAutoExposure",
+            "checkboxText": "값을 읽을 때 노출 이벤트 자동 전송 (automaticExposureTracking)",
+            "simpleValueType": true,
+            "defaultValue": true,
+            "help": "켜 두면 [실험 값 읽기] 태그가 값을 읽을 때 노출 이벤트가 자동으로 수집됩니다.\u003cbr\u003e💡 실험 화면을 실제로 보여 준 때를 따로 기록하려면 끄고 [실험 노출 이벤트] 태그를 실행하세요.",
+            "enablingConditions": [
+              {
+                "paramName": "enableExperiment",
+                "paramValue": true,
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "enableStrategy",
+            "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다."
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "strategyDebugMode",
+            "checkboxText": "🧪 운영 테스트 발송 받기 (debug 모드)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "운영 모듈에서 만든 테스트 발송을 받습니다(테스트 디바이스 등록 필요).\u003cbr\u003e⚠️ 실제 사이트에 게시할 때는 끄세요.",
+            "enablingConditions": [
+              {
+                "paramName": "enableStrategy",
+                "paramValue": true,
+                "type": "EQUALS"
+              }
+            ]
+          }
+        ]
       },
       {
         "type": "GROUP",
@@ -1368,6 +1437,107 @@ ___TEMPLATE_PARAMETERS___
         "defaultValue": false
       }
     ]
+  },
+  {
+    "type": "GROUP",
+    "name": "experimentValueGroup",
+    "displayName": "🧪 실험 값 읽기 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "experimentValue",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "experimentKeys",
+        "displayName": "🔑 읽을 피처",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "피처 키",
+            "name": "featureKey",
+            "type": "TEXT",
+            "isUnique": true,
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "button_color"
+          },
+          {
+            "defaultValue": "string",
+            "displayName": "값 형식",
+            "name": "valueType",
+            "type": "SELECT",
+            "selectItems": [
+              {
+                "value": "string",
+                "displayValue": "글자 (getValueAsString)"
+              },
+              {
+                "value": "number",
+                "displayValue": "숫자 (getValueAsNumber)"
+              },
+              {
+                "value": "boolean",
+                "displayValue": "true/false (getValueAsBoolean)"
+              },
+              {
+                "value": "json",
+                "displayValue": "JSON (getValueAsJson)"
+              }
+            ]
+          }
+        ],
+        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
+        "newRowButtonText": "➕ 피처 추가"
+      },
+      {
+        "type": "TEXT",
+        "name": "experimentEventName",
+        "displayName": "📨 dataLayer 이벤트 이름",
+        "simpleValueType": true,
+        "defaultValue": "te_experiment_value",
+        "help": "값을 { event: 이 이름, te_experiment: { 피처 키: 값 } } 으로 dataLayer 에 보냅니다.\u003cbr\u003e💡 데이터 영역 변수 te_experiment.피처키 로 값을 읽습니다.",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "experimentExposureGroup",
+    "displayName": "🧪 실험 노출 이벤트 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "experimentExposure",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "TEXT",
+        "name": "exposureFeatureKey",
+        "displayName": "🔑 피처 키",
+        "simpleValueType": true,
+        "help": "실험 화면을 실제로 보여 준 때 실행합니다. 초기화 태그의 [노출 이벤트 자동 전송]을 끈 경우에 씁니다.",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ]
+      }
+    ]
   }
 ]
 
@@ -1412,6 +1582,7 @@ const getUrl = require('getUrl');
 const readTitle = require('readTitle');
 const getReferrerUrl = require('getReferrerUrl');
 const copyFromDataLayer = require('copyFromDataLayer');
+const createQueue = require('createQueue');
 
 // =============================================================================
 // 상수 정의
@@ -1425,6 +1596,19 @@ const SUB_INSTANCE_APPID_PATH = SUB_INSTANCE_PATH + '.config.appId';
 const LOG_PREFIX = '[TE All-in-One] ';
 const STORAGE_PREFIX = 'te_';
 const INSTANCES_STORAGE_KEY = STORAGE_PREFIX + 'instances';
+
+// 운영·실험 모듈: 본사 웹 SDK(npm 에 없음)를 회사 서버에서 불러온다. 버전 경로의 파일은 바뀌지 않는다.
+const MODULE_BASE_URL = 'https://sdk.apps.thinkingai.io/web/';
+const REMOTE_CONFIG_URL = MODULE_BASE_URL + 'remoteconfig/1.3.0/tdremoteconfig.umd.min.js';
+const EXPERIMENT_URL = MODULE_BASE_URL + 'experiment/1.0.0/tdexperiment.umd.min.js';
+const STRATEGY_URL = MODULE_BASE_URL + 'strategy/1.3.0/tdstrategy.umd.min.js';
+const MODULES_STORAGE_KEY = STORAGE_PREFIX + 'modules_init';
+const EXPERIMENT_GETTERS = {
+  string: 'getValueAsString',
+  number: 'getValueAsNumber',
+  boolean: 'getValueAsBoolean',
+  json: 'getValueAsJson'
+};
 
 // =============================================================================
 // 헬퍼 함수들
@@ -1689,7 +1873,11 @@ function initializeTE() {
         
 
     markInstanceAsInitialized(instanceName);
-    success('Initialization completed successfully');
+    // 모듈까지 불러온 뒤에 끝낸다 — 이 태그를 설정 태그로 둔 실험 태그가 TDExperiment 를 찾을 수 있게.
+    // 모듈이 실패해도 분석 SDK 는 정상이므로 태그는 성공으로 끝낸다(실패는 로그와 te_module_error 로 알린다).
+    initializeModules(function() {
+      success('Initialization completed successfully');
+    });
     
   }, function() {
     fail('Failed to load SDK from: ' + sdkUrl);
@@ -1729,6 +1917,139 @@ function initializeSubInstance() {
   }
   log('Sub instance created: ' + SUB_INSTANCE_PATH);
   success('Sub instance created');
+}
+
+// =============================================================================
+// 운영·실험 모듈 (구성 센터 → 실험 → 운영 순서로 불러온다)
+// =============================================================================
+// 모듈 SDK 는 분석 SDK 를 window.tdanalytics2024 로 찾고, 실험 SDK 는 그 참조를 스크립트가 로드될 때 잡는다.
+// 그래서 분석 SDK init 이 끝난 뒤에만 불러온다. TDApp(tdcore)은 분석 SDK init 을 한 번 더 부르므로 쓰지 않는다.
+
+function loadModuleScript(url, moduleName, dataLayerPush, callback) {
+  injectScript(url, function() {
+    log('Module loaded: ' + moduleName);
+    callback(true);
+  }, function() {
+    log('Error: failed to load module ' + moduleName + ' from ' + url);
+    dataLayerPush({event: 'te_module_error', te_module_error: {module: moduleName, url: url}});
+    callback(false);
+  }, url);
+}
+
+function startExperimentModule(serverUrl, dataLayerPush, next) {
+  if (!data.enableExperiment) {
+    next();
+    return;
+  }
+  loadModuleScript(EXPERIMENT_URL, 'TDExperiment', dataLayerPush, function(loaded) {
+    if (loaded) {
+      callInWindow('TDExperiment.init', {
+        appId: data.appId,
+        serverUrl: serverUrl,
+        automaticExposureTracking: data.experimentAutoExposure !== false,
+        enableLog: !!data.enableSdkLogging,
+        onFetchSuccess: function() {
+          dataLayerPush({event: 'te_experiment_ready'});
+        },
+        onFetchFailure: function(code, message) {
+          dataLayerPush({event: 'te_experiment_error', te_experiment_error: {code: code, message: message}});
+        }
+      });
+      // 실험 태그가 확인하는 표시 — SDK 객체를 copyFromWindow 로 복사해 보는 대신 쓴다
+      setInWindow('te_experiment_module', true, true);
+      log('TDExperiment.init called');
+    }
+    next();
+  });
+}
+
+function startStrategyModule(serverUrl, dataLayerPush, next) {
+  if (!data.enableStrategy) {
+    next();
+    return;
+  }
+  loadModuleScript(STRATEGY_URL, 'TDStrategy', dataLayerPush, function(loaded) {
+    if (loaded) {
+      const strategyConfig = {
+        appId: data.appId,
+        serverUrl: serverUrl,
+        enableLog: !!data.enableSdkLogging,
+        triggerListener: function(result) {
+          dataLayerPush({event: 'te_strategy_trigger', te_strategy: result});
+        }
+      };
+      if (data.strategyDebugMode) {
+        strategyConfig.debugMode = 'debug';
+      }
+      callInWindow('TDStrategy.init', strategyConfig);
+      log('TDStrategy.init called');
+    }
+    next();
+  });
+}
+
+function initializeModules(done) {
+  if (!data.enableExperiment && !data.enableStrategy) {
+    done();
+    return;
+  }
+  if (templateStorage.getItem(MODULES_STORAGE_KEY) === 'true') {
+    log('Modules already initialized');
+    done();
+    return;
+  }
+  templateStorage.setItem(MODULES_STORAGE_KEY, 'true');
+
+  const dataLayerPush = createQueue('dataLayer');
+  // 분석 SDK 가 정리한 기본 주소(경로 /sync_js 를 뗀 것). 없으면 입력값 — 모듈 SDK 도 경로를 떼어 쓴다.
+  const serverUrl = copyFromWindow('thinkingdata.config.originalUrl') || data.serverUrl || SERVER_URL_DEFAULT;
+
+  loadModuleScript(REMOTE_CONFIG_URL, 'TDRemoteConfig', dataLayerPush, function(loaded) {
+    if (!loaded) {
+      done();
+      return;
+    }
+    startExperimentModule(serverUrl, dataLayerPush, function() {
+      startStrategyModule(serverUrl, dataLayerPush, done);
+    });
+  });
+}
+
+// =============================================================================
+// 실험 태그 (실험 값 읽기 · 노출 이벤트)
+// =============================================================================
+
+function executeExperimentTag() {
+  if (copyFromWindow('te_experiment_module') !== true) {
+    return fail('TDExperiment not found. Turn on the experiment module in the init tag and run the init tag first.');
+  }
+
+  if (data.tagType === 'experimentExposure') {
+    if (!data.exposureFeatureKey) {
+      return fail('Feature key is required for exposure');
+    }
+    callInWindow('TDExperiment.exposure', data.exposureFeatureKey);
+    success('Exposure sent: ' + data.exposureFeatureKey);
+    return;
+  }
+
+  const rows = data.experimentKeys || [];
+  if (rows.length === 0) {
+    return fail('At least one feature key is required');
+  }
+  const values = {};
+  let i = 0;
+  while (i < rows.length) {
+    const row = rows[i];
+    if (row && row.featureKey) {
+      const getter = EXPERIMENT_GETTERS[row.valueType] || EXPERIMENT_GETTERS.string;
+      values[row.featureKey] = callInWindow('TDExperiment.' + getter, row.featureKey);
+    }
+    i++;
+  }
+  const dataLayerPush = createQueue('dataLayer');
+  dataLayerPush({event: data.experimentEventName || 'te_experiment_value', te_experiment: values});
+  success('Experiment values pushed to dataLayer');
 }
 
 // =============================================================================
@@ -2058,6 +2379,8 @@ if (data.tagType === 'init') {
   } else {
     initializeTE();
   }
+} else if (data.tagType === 'experimentValue' || data.tagType === 'experimentExposure') {
+  executeExperimentTag();
 } else if (data.sendToSubInstance) {
   // 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않는다 — 다른 프로젝트로 새는 것을 막는다
   if (copyFromWindow(SUB_INSTANCE_APPID_PATH)) {
@@ -3810,7 +4133,17 @@ ___WEB_PERMISSIONS___
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSet"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSetOnce"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUniqAppend"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
-              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUnset"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUnset"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "dataLayer"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.config.originalUrl"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "te_experiment_module"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsString"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsNumber"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsBoolean"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsJson"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.exposure"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
             ]
           }
         }
@@ -3836,6 +4169,10 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "https://cdn.jsdelivr.net/npm/thinkingdata-browser"
+              },
+              {
+                "type": 1,
+                "string": "https://sdk.apps.thinkingai.io/web/*"
               }
             ]
           }

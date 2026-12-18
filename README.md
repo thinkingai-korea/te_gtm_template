@@ -14,10 +14,11 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel`, `userDelete`, `userAppend`, `userUniqAppend`
 - **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties`, `clearSuperProperties`, `setPageProperty`
 - **🔢 Keep raw values** *(new in v2.2.0)*: global setting to send property values with the variable's own type (no string-to-number conversion), off by default
+- **🧩 Engage & experiment modules** *(new in v2.3.0)*: opt-in in the init tag. Loads the AE web SDKs for remote config, client-triggered engage tasks (`TDStrategy`) and A/B experiments (`TDExperiment`, AE 6.1+) and bridges them to the dataLayer. New tag types: experiment values → dataLayer, experiment exposure
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
-- Stable. Template version **2.2.0** (see [metadata.yaml](metadata.yaml) change notes).
+- Stable. Template version **2.3.0** (see [metadata.yaml](metadata.yaml) change notes).
 - Last commit: 2026-06-14.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
@@ -97,6 +98,39 @@ Event Properties:  section: "header"
 ☑ 🖱️ ta_page_click (SDK v2.5.0+)
 🔧 Common properties: source = {{Traffic Source}}
 ```
+
+### Engage & experiment modules (v2.3.0)
+Turn them on in the init tag's **🧩 운영·실험 모듈 (AE)** group. After the analytics SDK is initialized, the tag loads these files in order from `https://sdk.apps.thinkingai.io/web/` (the AE web SDKs are not on npm):
+
+| Module | File |
+|---|---|
+| Remote config (always, when any module is on) | `remoteconfig/1.3.0/tdremoteconfig.umd.min.js` |
+| A/B experiments | `experiment/1.0.0/tdexperiment.umd.min.js` |
+| Client-triggered engage tasks | `strategy/1.3.0/tdstrategy.umd.min.js` |
+
+The modules attach to the analytics SDK the init tag created (`TDApp.init` is not used, so the analytics SDK is not initialized twice). They are not available with the sub-instance option.
+
+dataLayer events pushed by the template:
+
+| Event | When | Data |
+|---|---|---|
+| `te_experiment_ready` | experiment values fetched | – |
+| `te_experiment_error` | experiment fetch failed | `te_experiment_error.code`, `.message` |
+| `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
+| `te_strategy_trigger` | an engage task was triggered | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
+| `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
+
+Experiment setup:
+```
+Init tag:    ☑ 🧪 A/B 실험 모듈 켜기   ☑ 값을 읽을 때 노출 이벤트 자동 전송
+Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_experiment_ready)
+             button_color | 글자,  discount | 숫자
+Variable:    Data Layer Variable  te_experiment.button_color
+```
+- With automatic exposure on, reading a value records the exposure event. Read values only where the experiment is actually shown. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
+- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content) or hide the element until `te_experiment_ready`.
+
+Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigger` and render `te_strategy.content` (e.g. a popup). **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
 ### Best practices
 - Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.
