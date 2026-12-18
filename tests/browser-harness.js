@@ -82,7 +82,7 @@ async function newPage(browser, opts = {}) {
     const url = route.request().url();
     receiver.push(url);
     // 실제 서버 모양: 구성 센터 실패는 code -1(SDK 가 실패 콜백을 부르는 범위), 분석 SDK 설정은 data 포함.
-    // HTTP 500 을 주면 SDK 는 일부러 실패 콜백을 부르지 않는다(5xx 는 다시 시도하는 경로).
+    // HTTP 4xx·5xx 를 주면 SDK 는 실패 콜백을 부르지 않는다(요청 함수가 2xx·304 에서만 끝남). README·도움말에도 그렇게 적었다.
     if (url.includes('/v1/remote-config/get') || url.includes('/v1/remote-config/debug')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":-1,"msg":"mock fail"}' });
     if (url.includes('/v1/remote-config/config')) return route.fulfill({ status: 500, body: 'mock' });
     if (url.includes('/config?appid=')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":0,"data":{"disable_event_list":[]}}' });

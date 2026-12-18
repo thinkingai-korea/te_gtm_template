@@ -525,7 +525,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 오류 코드로 답하거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ 네트워크 오류·광고 차단으로 요청이 끝나지 않으면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
           },
           {
             "type": "CHECKBOX",

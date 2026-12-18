@@ -115,7 +115,7 @@ dataLayer events pushed by the template:
 | Event | When | Data |
 |---|---|---|
 | `te_experiment_ready` | experiment values fetched | – |
-| `te_experiment_error` | the server answered with an error code, or a module file failed to load (`code: module_load_failed`) | `te_experiment_error.code`, `.message` |
+| `te_experiment_error` | the server answered HTTP 200 with an error code, or a module file failed to load (`code: module_load_failed`). Not sent on HTTP errors (4xx/5xx), 5xx error codes, network errors or ad blockers | `te_experiment_error.code`, `.message` |
 | `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
 | `te_strategy_trigger` | an engage task was triggered (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
 | `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
@@ -130,7 +130,7 @@ Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_ex
 Variable:    Data Layer Variable  te_experiment.button_color
 ```
 - Automatic exposure is on by default (same as the SDK): reading a value records the exposure, and the tag reads every feature in its table. Fire the tag only on pages where the experiment is shown, and put only features shown on the same screen in one tag. Otherwise visitors who never saw the variant are counted. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
-- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): when the request never completes (network error, ad blocker), neither event fires.
+- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): on HTTP errors, 5xx error codes, network errors or ad blockers, neither event fires.
 
 Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigger` and render `te_strategy.content` (e.g. a popup). The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it. **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
