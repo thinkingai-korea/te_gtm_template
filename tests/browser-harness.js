@@ -4,6 +4,7 @@
 //   npm i --no-save playwright-core
 //   node tests/browser-harness.js template.tpl "<chrome 또는 chrome-headless-shell 실행 파일 경로>"
 //   종료 코드 0 = 모두 통과. 포트 18090 을 쓴다.
+//   S9~S12 는 2026-12-19 새 눈 검토에서 나온 결함(두 번째 init 의 모듈 무시, 파일 실패 때 실험 이벤트 없음, 운영 결과 합쳐짐)의 재현 시험이다.
 //
 // - 분석 SDK 는 jsdelivr, 모듈 SDK 는 배포한 sdk.apps.thinkingai.io 에서 실제로 받는다.
 // - 수집 서버는 가짜 도메인(receiver.test.invalid)으로 두고 모두 가로챈다 — 실제 수집 서버로 아무것도 나가지 않는다.
@@ -20,11 +21,26 @@ const sandbox = src.split(/^___SANDBOXED_JS_FOR_WEB_TEMPLATE___\n/m)[1].split(/^
 const page_html = `<!doctype html><html><head><title>harness</title></head><body><script>
 window.__calls = [];
 const __storage = {};
+const __scriptCache = {};
+window.__initConfigs = {};
 function __resolve(p) { const parts = p.split('.'); let obj = window; for (const k of parts.slice(0, -1)) { obj = obj == null ? undefined : obj[k]; } return [obj, parts[parts.length - 1]]; }
 function __require(name) {
   switch (name) {
-    case 'injectScript': return (url, ok, fail) => { __calls.push(['inject', url]); const s = document.createElement('script'); s.src = url; s.onload = () => ok(); s.onerror = () => fail(); document.head.appendChild(s); };
-    case 'callInWindow': return (p, ...args) => { __calls.push(['call', p]); const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return fn.apply(obj, args); };
+    // GTM 과 같게: cacheToken 이 같으면 스크립트를 한 번만 만들고, 뒤 호출은 결과를 기다렸다 같은 콜백을 받는다
+    case 'injectScript': return (url, ok, fail, token) => {
+      const c = token ? (__scriptCache[token] = __scriptCache[token] || { state: 'new', waiters: [] }) : { state: 'new', waiters: [] };
+      if (c.state === 'loaded') { setTimeout(ok, 0); return; }
+      if (c.state === 'failed') { setTimeout(fail, 0); return; }
+      c.waiters.push([ok, fail]);
+      if (c.state === 'loading') return;
+      c.state = 'loading';
+      __calls.push(['inject', url]);
+      const s = document.createElement('script'); s.src = url;
+      s.onload = () => { c.state = 'loaded'; c.waiters.forEach((w) => w[0]()); };
+      s.onerror = () => { c.state = 'failed'; c.waiters.forEach((w) => w[1]()); };
+      document.head.appendChild(s);
+    };
+    case 'callInWindow': return (p, ...args) => { __calls.push(['call', p]); if (p === 'TDExperiment.init' || p === 'TDStrategy.init') window.__initConfigs[p] = args[0]; const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return fn.apply(obj, args); };
     case 'copyFromWindow': return (p) => p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window);
     case 'setInWindow': return (p, v, override) => { const [obj, k] = __resolve(p); if (obj == null) return false; if (override || obj[k] === undefined) { obj[k] = v; return true; } return false; };
     case 'logToConsole': return (...a) => console.log(...a);
@@ -73,6 +89,7 @@ async function newPage(browser, opts = {}) {
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":0}' });
   });
   if (opts.blockStrategy) await ctx.route('**/web/strategy/**', (route) => route.abort());
+  if (opts.blockRemoteConfig) await ctx.route('**/web/remoteconfig/**', (route) => route.abort());
   const page = await ctx.newPage();
   const logs = [];
   page.on('console', (m) => logs.push(m.text()));
@@ -167,6 +184,43 @@ const events = (page) => page.evaluate(() => (window.dataLayer || []).map((x) =>
       const rc = receiver.filter((u) => u.includes('/v1/remote-config/'));
       check('S8 운영만: 실험 SDK 안 불러옴', r === 'success' && inj.length === 3 && !inj.some((u) => u.includes('/experiment/')), JSON.stringify(inj));
       check('S8 테스트 발송: 구성 센터 debug 주소 사용', rc.some((u) => u.includes('/v1/remote-config/debug')), rc.join(' '));
+      await ctx.close();
+    }
+    // S9: 모듈 끈 init 뒤 같은 이름 init 으로 실험 켜기 → 실험이 붙는다(검토 결함 3a)
+    {
+      const { ctx, page } = await newPage(browser);
+      const r1 = await page.evaluate((d) => window.runTag(d), { ...INIT });
+      const r2 = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true });
+      const inj = await injects(page);
+      check('S9 두 번째 init 으로 실험 켜기 → 실험 SDK 붙음', r1 === 'success' && r2 === 'success' && inj.some((u) => u.includes('/experiment/')) && (await page.evaluate(() => window.te_experiment_module)) === true, `${r1} ${r2} ${JSON.stringify(inj)}`);
+      await ctx.close();
+    }
+    // S10: 실험만 켠 init 뒤 다른 init 으로 운영 켜기 → 운영이 붙고, 구성 센터·실험은 다시 안 불러온다(검토 결함 3b)
+    {
+      const { ctx, page } = await newPage(browser);
+      const r1 = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true });
+      const r2 = await page.evaluate((d) => window.runTag(d), { ...INIT, enableStrategy: true });
+      const inj = await injects(page);
+      const calls = await page.evaluate(() => window.__calls.filter((c) => c[0] === 'call' && c[1].endsWith('.init') && c[1] !== 'thinkingdata.init').map((c) => c[1]));
+      check('S10 뒤 init 의 운영 붙음, 구성 센터 한 번만, 실험 init 한 번만', r1 === 'success' && r2 === 'success' && inj.filter((u) => u.includes('/strategy/')).length === 1 && inj.filter((u) => u.includes('/remoteconfig/')).length === 1 && JSON.stringify(calls) === '["TDExperiment.init","TDStrategy.init"]', `${r1} ${r2} ${JSON.stringify(inj)} ${JSON.stringify(calls)}`);
+      await ctx.close();
+    }
+    // S11: 구성 센터 파일을 못 받으면 실험을 켠 경우 te_experiment_error 도 보낸다(검토 결함 1)
+    {
+      const { ctx, page } = await newPage(browser, { blockRemoteConfig: true });
+      const r = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true });
+      const ev = await page.evaluate(() => window.dataLayer.filter((x) => x.event === 'te_experiment_error').map((x) => x.te_experiment_error.code));
+      check('S11 구성 센터 파일 실패 → te_experiment_error(module_load_failed), init 성공', r === 'success' && JSON.stringify(ev) === '["module_load_failed"]', `${r} ${JSON.stringify(ev)}`);
+      await ctx.close();
+    }
+    // S12: 콜백 → dataLayer. 운영 트리거는 앞 작업 값이 남지 않게 te_strategy 를 비운 뒤 보낸다(검토 결함 2)
+    {
+      const { ctx, page } = await newPage(browser);
+      await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true, enableStrategy: true });
+      await page.evaluate(() => { window.__initConfigs['TDExperiment.init'].onFetchSuccess(); });
+      check('S12 실험 onFetchSuccess → te_experiment_ready', await waitEvent(page, 'te_experiment_ready', 2000));
+      const tail = await page.evaluate(() => { window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't2', content: { title: 'b' } }); return window.dataLayer.slice(-2); });
+      check('S12 운영 트리거 → {te_strategy:null} 다음 te_strategy_trigger', JSON.stringify(tail) === JSON.stringify([{ te_strategy: null }, { event: 'te_strategy_trigger', te_strategy: { taskId: 't2', content: { title: 'b' } } }]), JSON.stringify(tail));
       await ctx.close();
     }
   } finally {
