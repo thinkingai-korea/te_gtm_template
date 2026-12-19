@@ -137,6 +137,14 @@ ___TEMPLATE_PARAMETERS___
       {
         "value": "experimentExposure",
         "displayValue": "🧪 실험 노출 이벤트 (TDExperiment.exposure)"
+      },
+      {
+        "value": "strategyReceipt",
+        "displayValue": "📣 운영 도달 이벤트 (실제 도달·푸시 클릭)"
+      },
+      {
+        "value": "strategyClientParams",
+        "displayValue": "📣 운영 클라이언트 파라미터 (TDStrategy.addClientParams)"
       }
     ],
     "simpleValueType": true,
@@ -219,7 +227,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "instanceName",
         "displayName": "🏷️ SDK 인스턴스 이름",
         "simpleValueType": true,
-        "help": "📝 JavaScript에서 SDK에 접근할 때 사용할 전역 변수명입니다. \u003cbr\u003e💡 예시: \u0027ta\u0027로 설정하면 ta.track() 형태로 사용 가능",
+        "help": "📝 JavaScript에서 SDK에 접근할 때 사용할 전역 변수명입니다. \u003cbr\u003e💡 예시: \u0027ta\u0027로 설정하면 ta.track() 형태로 사용 가능\u003cbr\u003e⚠️ 템플릿 권한상 초기화 태그의 이름은 ta 만 됩니다. 다른 이름은 권한 오류로 태그가 끝나지 않으니 ta 를 그대로 쓰세요.",
         "defaultValue": "ta",
         "valueValidators": [
           {
@@ -525,7 +533,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다."
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다.\u003cbr\u003e🔄 로그인 · 로그아웃 · 게스트 ID 설정 태그로 사용자가 바뀌면 값을 다시 받습니다. 다시 받은 뒤에는 이벤트가 따로 오지 않으므로, 바뀐 값은 그 뒤에 실행하는 [실험 값 읽기] 태그나 다음 페이지부터 씁니다."
           },
           {
             "type": "CHECKBOX",
@@ -548,7 +556,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다."
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 채널의 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
           },
           {
             "type": "CHECKBOX",
@@ -598,7 +606,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "instanceNameOther",
     "displayName": "🏷️ SDK 인스턴스 이름 (중요)",
     "simpleValueType": true,
-    "help": "⚠️ 반드시 초기화 태그에서 설정한 인스턴스 이름과 동일해야 합니다! \u003cbr\u003e💡 예시: 초기화에서 \u0027ta\u0027로 설정했다면 여기도 \u0027ta\u0027로 입력",
+    "help": "⚠️ 반드시 초기화 태그에서 설정한 인스턴스 이름과 동일해야 합니다! \u003cbr\u003e💡 예시: 초기화에서 \u0027ta\u0027로 설정했다면 여기도 \u0027ta\u0027로 입력\u003cbr\u003e⚠️ 템플릿 권한에는 ta 와 thinkingdata 만 열려 있습니다(초기화 태그는 ta).",
     "defaultValue": "ta",
     "enablingConditions": [
       {
@@ -1494,7 +1502,7 @@ ___TEMPLATE_PARAMETERS___
             ]
           }
         ],
-        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다.\u003cbr\u003e💡 노출 자동 전송이 켜져 있으면 표의 피처를 모두 읽으면서 노출이 기록됩니다. 한 태그에는 같은 화면에 보이는 피처만 넣으세요.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
+        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다. 값 형식은 실험 모듈에 만든 피처의 형식과 같게 고르세요. 다르면 기본값이 나올 수 있습니다(예: 숫자 피처를 글자로 읽으면 빈 글자).\u003cbr\u003e💡 노출 자동 전송이 켜져 있으면 표의 피처를 모두 읽으면서 노출이 기록됩니다. 한 태그에는 같은 화면에 보이는 피처만 넣으세요.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
         "newRowButtonText": "➕ 피처 추가"
       },
       {
@@ -1536,6 +1544,103 @@ ___TEMPLATE_PARAMETERS___
             "type": "NON_EMPTY"
           }
         ]
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "strategyReceiptGroup",
+    "displayName": "📣 운영 도달 이벤트 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "strategyReceipt",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "TEXT",
+        "name": "receiptEventName",
+        "displayName": "🏷️ 이벤트 이름 (필수)",
+        "simpleValueType": true,
+        "valueHint": "ops_show",
+        "help": "[운영 설정 → 채널 설정 → 클라이언트 채널]의 [도달 퍼널 설정]에서 단계(실제 도달 · 푸시 클릭)에 연결한 이벤트 이름입니다.\u003cbr\u003e✅ 마지막 te_strategy_trigger 결과의 #ops_receipt_properties 를 붙여 보냅니다. 이 속성이 있어야 작업 데이터에 도달 · 클릭이 집계됩니다.\u003cbr\u003e💡 팝업을 띄운 때(실제 도달)와 버튼을 누른 때(푸시 클릭)에 각각 실행하세요.\u003cbr\u003e⚠️ te_strategy_trigger 보다 먼저 실행하면 실패합니다. 작업이 연달아 트리거되면 마지막 결과의 값이 붙습니다.",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ]
+      },
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "receiptProperties",
+        "displayName": "🔧 함께 보낼 속성 (선택사항)",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "이름",
+            "name": "name",
+            "type": "TEXT",
+            "valueHint": "slot"
+          },
+          {
+            "defaultValue": "",
+            "displayName": "값",
+            "name": "value",
+            "type": "TEXT",
+            "valueHint": "home_popup"
+          }
+        ],
+        "help": "도달 이벤트에 함께 보낼 속성입니다. #ops_receipt_properties 는 템플릿이 붙이므로 여기에 넣지 않습니다.",
+        "newRowButtonText": "➕ 추가"
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "strategyClientParamsGroup",
+    "displayName": "📣 운영 클라이언트 파라미터 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "strategyClientParams",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "clientParams",
+        "displayName": "🎛️ 넣을 클라이언트 파라미터",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "이름",
+            "name": "name",
+            "type": "TEXT",
+            "valueHint": "vip_level"
+          },
+          {
+            "defaultValue": "",
+            "displayName": "값",
+            "name": "value",
+            "type": "TEXT",
+            "valueHint": "3"
+          }
+        ],
+        "help": "클라이언트 트리거 작업의 [클라이언트 조건]에서 쓰는 값입니다(TDStrategy.addClientParams). 클라이언트 채널의 [전송 ID]로도 고를 수 있습니다. 여러 번 넣으면 합쳐지고, SDK 가 브라우저 저장소에 두므로 지울 때까지 다음 페이지에서도 그대로 쓰입니다.\u003cbr\u003e⚠️ 이름과 값 형식은 [운영 설정 → 클라이언트 파라미터]에 등록한 것과 같아야 합니다. 숫자처럼 보이는 값을 글자로 보내려면 전역 설정의 [속성 값을 바꾸지 않고 그대로 보내기]를 켜세요.\u003cbr\u003e💡 운영 모듈이 붙기 전에 실행돼도 값을 모아 두었다가 모듈이 붙을 때 넣습니다(같은 페이지 안).",
+        "newRowButtonText": "➕ 추가"
+      },
+      {
+        "type": "TEXT",
+        "name": "removeClientParams",
+        "displayName": "🗑️ 지울 클라이언트 파라미터 (선택사항)",
+        "simpleValueType": true,
+        "valueHint": "vip_level, coupon_id",
+        "help": "쉼표로 나눈 이름입니다(TDStrategy.removeClientParam). 넣을 값과 지울 이름 중 하나는 있어야 합니다."
       }
     ]
   }
@@ -1583,6 +1688,7 @@ const readTitle = require('readTitle');
 const getReferrerUrl = require('getReferrerUrl');
 const copyFromDataLayer = require('copyFromDataLayer');
 const createQueue = require('createQueue');
+const JSON = require('JSON');
 
 // =============================================================================
 // 상수 정의
@@ -1603,6 +1709,15 @@ const REMOTE_CONFIG_URL = MODULE_BASE_URL + 'remoteconfig/1.3.0/tdremoteconfig.u
 const EXPERIMENT_URL = MODULE_BASE_URL + 'experiment/1.0.0/tdexperiment.umd.min.js';
 const STRATEGY_URL = MODULE_BASE_URL + 'strategy/1.3.0/tdstrategy.umd.min.js';
 const MODULES_STORAGE_KEY = STORAGE_PREFIX + 'modules_init';
+const STRATEGY_PENDING_KEY = STORAGE_PREFIX + 'strategy_pending';
+const OPS_RECEIPT_KEY = '#ops_receipt_properties';
+// 운영·실험 모듈 태그 — 모듈은 기본 인스턴스에만 붙는다
+const MODULE_TAG_TYPES = {
+  experimentValue: 'experiment',
+  experimentExposure: 'experiment',
+  strategyReceipt: 'strategy',
+  strategyClientParams: 'strategy'
+};
 const EXPERIMENT_GETTERS = {
   string: 'getValueAsString',
   number: 'getValueAsNumber',
@@ -1994,7 +2109,10 @@ function startStrategyModule(enabled, serverUrl, dataLayerPush, next) {
         strategyConfig.debugMode = 'debug';
       }
       callInWindow('TDStrategy.init', strategyConfig);
+      // [운영 클라이언트 파라미터] 태그가 확인하는 표시
+      setInWindow('te_strategy_module', true, true);
       log('TDStrategy.init called');
+      applyPendingClientParams();
     }
     next();
   });
@@ -2076,6 +2194,121 @@ function executeExperimentTag() {
 }
 
 // =============================================================================
+// 운영 태그 (도달 이벤트 · 클라이언트 파라미터)
+// =============================================================================
+
+function splitList(text) {
+  if (!text) {
+    return [];
+  }
+  return text.split(',').map(function(item) {
+    return item.trim();
+  }).filter(function(item) {
+    return item.length > 0;
+  });
+}
+
+function readPendingClientParams() {
+  const saved = templateStorage.getItem(STRATEGY_PENDING_KEY);
+  return saved ? JSON.parse(saved) : [];
+}
+
+function applyClientParamOps(ops) {
+  let i = 0;
+  while (i < ops.length) {
+    const op = ops[i];
+    if (op.type === 'add') {
+      callInWindow('TDStrategy.addClientParams', op.params);
+    } else {
+      callInWindow('TDStrategy.removeClientParam', op.key);
+    }
+    i++;
+  }
+}
+
+// 운영 모듈이 붙기 전에 실행된 [운영 클라이언트 파라미터] 태그의 값을 모듈이 붙은 뒤 차례대로 넣는다(같은 페이지 안)
+function applyPendingClientParams() {
+  const ops = readPendingClientParams();
+  if (ops.length > 0) {
+    applyClientParamOps(ops);
+    templateStorage.removeItem(STRATEGY_PENDING_KEY);
+    log('Queued client params applied: ' + ops.length);
+  }
+}
+
+function executeStrategyTag() {
+  if (data.tagType === 'strategyClientParams') {
+    const ops = [];
+    // normalizeTable 과 같은 기준(이름이 있는 행)으로 센다 — 이름이 빈 행만 있으면 넣을 값이 없는 것이다
+    const namedRows = (data.clientParams || []).filter(function(row) {
+      return row && row.name && row.value !== undefined;
+    });
+    if (namedRows.length > 0) {
+      ops.push({type: 'add', params: convertPropertiesToObject(namedRows)});
+    }
+    const removeKeys = splitList(data.removeClientParams);
+    let i = 0;
+    while (i < removeKeys.length) {
+      ops.push({type: 'remove', key: removeKeys[i]});
+      i++;
+    }
+    if (ops.length === 0) {
+      return fail('Client params to set or remove are required');
+    }
+    if (copyFromWindow('te_strategy_module') === true) {
+      applyClientParamOps(ops);
+      success('Client params applied');
+    } else {
+      templateStorage.setItem(STRATEGY_PENDING_KEY, JSON.stringify(readPendingClientParams().concat(ops)));
+      success('Client params queued until the engage module is attached');
+    }
+    return;
+  }
+
+  // 운영 도달 이벤트: 마지막 운영 결과의 회신 속성을 붙여야 채널 도달 퍼널(실제 도달 · 푸시 클릭)에 집계된다
+  if (!data.receiptEventName) {
+    return fail('Event name is required for engage receipt event');
+  }
+  const opsProperties = copyFromDataLayer('te_strategy.opsProperties');
+  if (!opsProperties || !opsProperties[OPS_RECEIPT_KEY]) {
+    return fail('No engage trigger result in dataLayer (te_strategy). Run this tag after te_strategy_trigger.');
+  }
+  const properties = convertPropertiesToObject(data.receiptProperties);
+  properties[OPS_RECEIPT_KEY] = opsProperties[OPS_RECEIPT_KEY];
+  callTE2('track', data.receiptEventName, properties);
+}
+
+// =============================================================================
+// 로그인 · 로그아웃 · 게스트 ID 뒤 실험 값 다시 받기
+// 구성 센터 SDK 는 사용자가 바뀌면 다시 받지만 실험 SDK 는 그 값을 다시 읽지 않는다(2026-12-19 데모 서버로 확인).
+// 그래서 사용자가 실제로 바뀐 경우에만 TDExperiment.fetch() 를 부른다. 같은 계정으로 매 페이지 로그인하면 부르지 않는다.
+// =============================================================================
+
+function readIdentity(instanceName) {
+  return {
+    account: callInWindow(instanceName + '.getAccountId'),
+    distinct: callInWindow(instanceName + '.getDistinctId')
+  };
+}
+
+function changeIdentity(call) {
+  const watch = !data.sendToSubInstance && copyFromWindow('te_experiment_module') === true;
+  if (!watch) {
+    call();
+    return;
+  }
+  const name = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
+  const instanceName = copyFromWindow(name) ? name : 'thinkingdata';
+  const before = readIdentity(instanceName);
+  call();
+  const after = readIdentity(instanceName);
+  if (before.account !== after.account || before.distinct !== after.distinct) {
+    callInWindow('TDExperiment.fetch');
+    log('User changed, experiment values re-fetched');
+  }
+}
+
+// =============================================================================
 // 이벤트 전송 실행
 // =============================================================================
 
@@ -2099,11 +2332,15 @@ function executeEventSending() {
       if (!data.accountId) {
         return fail('Account ID is required for login');
       }
-      callTE1('login', data.accountId);
+      changeIdentity(function() {
+        callTE1('login', data.accountId);
+      });
       break;
       
     case 'logout':
-      callTE0('logout');
+      changeIdentity(function() {
+        callTE0('logout');
+      });
       break;
       
     case 'userSet':
@@ -2229,7 +2466,9 @@ function executeEventSending() {
       if (!data.distinctId) {
         return fail('Distinct ID is required for setDistinctId');
       }
-      callTE1('setDistinctId', data.distinctId);
+      changeIdentity(function() {
+        callTE1('setDistinctId', data.distinctId);
+      });
       break;
       
     case 'userUnset':
@@ -2402,8 +2641,15 @@ if (data.tagType === 'init') {
   } else {
     initializeTE();
   }
-} else if (data.tagType === 'experimentValue' || data.tagType === 'experimentExposure') {
-  executeExperimentTag();
+} else if (MODULE_TAG_TYPES[data.tagType]) {
+  // 하위 인스턴스에는 모듈이 붙지 않는다 — 다른 프로젝트로 보내지 않게 실패로 알린다
+  if (data.sendToSubInstance) {
+    fail('Engage and experiment tags work only with the main instance. Turn off [send to sub instance].');
+  } else if (MODULE_TAG_TYPES[data.tagType] === 'experiment') {
+    executeExperimentTag();
+  } else {
+    executeStrategyTag();
+  }
 } else if (data.sendToSubInstance) {
   // 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않는다 — 다른 프로젝트로 새는 것을 막는다
   if (copyFromWindow(SUB_INSTANCE_APPID_PATH)) {
@@ -4166,7 +4412,15 @@ ___WEB_PERMISSIONS___
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsBoolean"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsJson"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.exposure"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
-              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.fetch"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.addClientParams"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.removeClientParam"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "te_strategy_module"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
             ]
           }
         }
@@ -4313,6 +4567,10 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "event"
+              },
+              {
+                "type": 1,
+                "string": "te_strategy.opsProperties"
               }
             ]
           }

@@ -8,8 +8,10 @@ versions:
       ### 🆕 v2.3.0
       - **Engage & experiment modules (init tag, opt-in)**: loads the AE web SDKs for remote config (TDRemoteConfig 1.3.0), client-triggered engage tasks (TDStrategy 1.3.0) and A/B experiments (TDExperiment 1.0.0) from https://sdk.apps.thinkingai.io after the analytics SDK is initialized. TDApp.init is not used, so the analytics SDK is initialized once.
       - **dataLayer bridge**: te_experiment_ready / te_experiment_error, te_strategy_trigger (te_strategy), te_module_error.
-      - **New tag types**: experiment values → dataLayer (getValueAsString/Number/Boolean/Json), experiment exposure.
-      - New permissions: inject_script https://sdk.apps.thinkingai.io/web/*, access_globals dataLayer and the TDExperiment / TDStrategy methods.
+      - **New tag types**: experiment values → dataLayer (getValueAsString/Number/Boolean/Json), experiment exposure, engage receipt event (adds the last task's #ops_receipt_properties for the client channel delivery funnel), engage client params (TDStrategy.addClientParams / removeClientParam, queued until the engage module is attached).
+      - **Login / logout / setDistinctId**: when the user actually changes and the experiment module is on, the template calls TDExperiment.fetch() so values follow the new user.
+      - Engage and experiment tags fail with the sub-instance option instead of sending to another project.
+      - New permissions: inject_script https://sdk.apps.thinkingai.io/web/*, access_globals dataLayer and the TDExperiment / TDStrategy methods, ta/thinkingdata getAccountId and getDistinctId, read_data_layer te_strategy.opsProperties.
       - Off by default, so existing tags behave the same.
 
       ## 🚀 Thinking Engine All-in-One Template v2.2.0

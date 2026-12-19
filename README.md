@@ -14,7 +14,7 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel`, `userDelete`, `userAppend`, `userUniqAppend`
 - **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties`, `clearSuperProperties`, `setPageProperty`
 - **🔢 Keep raw values** *(new in v2.2.0)*: global setting to send property values with the variable's own type (no string-to-number conversion), off by default
-- **🧩 Engage & experiment modules** *(new in v2.3.0)*: opt-in in the init tag. Loads the AE web SDKs for remote config, client-triggered engage tasks (`TDStrategy`) and A/B experiments (`TDExperiment`, AE 6.1+) and bridges them to the dataLayer. New tag types: experiment values → dataLayer, experiment exposure
+- **🧩 Engage & experiment modules** *(new in v2.3.0)*: opt-in in the init tag. Loads the AE web SDKs for remote config, client-triggered engage tasks (`TDStrategy`) and A/B experiments (`TDExperiment`, AE 6.1+) and bridges them to the dataLayer. New tag types: experiment values → dataLayer, experiment exposure, engage receipt event (delivery funnel), engage client params
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
@@ -23,7 +23,7 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
 ## 🛠️ Quick Start
-No build step and no automated tests — `template.tpl` itself is the deliverable.
+No build step — `template.tpl` itself is the deliverable. Browser tests: `tests/browser-harness.js` (how to run: file header).
 
 1. **Import the template** — GTM → **Templates** → **Tag Templates** → **New** → **Import** → select `template.tpl` → **Save**.
 2. **Create the initialization tag** — new tag with the "Thinking Engine" template, tag type **🚀 초기화 (init)**:
@@ -133,9 +133,28 @@ Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_ex
 Variable:    Data Layer Variable  te_experiment.button_color
 ```
 - Automatic exposure is on by default (same as the SDK): reading a value records the exposure, and the tag reads every feature in its table. Fire the tag only on pages where the experiment is shown, and put only features shown on the same screen in one tag. Otherwise visitors who never saw the variant are counted. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
+- Pick the value type that matches the feature's type in the experiment module. A mismatch can return the type's default (e.g. a number feature read as 글자 gives `""`).
+- After a **👤 로그인**, **👤 로그아웃** or **👤 게스트 ID 설정** tag changes the user, the template calls `TDExperiment.fetch()` so values follow the new user (the remote config SDK refetches on its own, but the experiment SDK doesn't re-read those values). No event fires when the new values arrive: tags that read values later in the page, or on the next page, get them. Logging in again with the same account doesn't refetch.
 - Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): on HTTP errors, 5xx error codes, network errors or ad blockers, neither event fires.
 
-Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigger` and render `te_strategy.content` (e.g. a popup). The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it. **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
+Engage setup:
+```
+Init tag:    ☑ 📣 운영 클라이언트 트리거 켜기
+Tag:         your popup tag (Custom HTML etc.)      trigger: Custom Event te_strategy_trigger   reads te_strategy.content
+Tag:         📣 운영 도달 이벤트  event: ops_show    fire when the popup is shown   (실제 도달)
+Tag:         📣 운영 도달 이벤트  event: ops_click   fire when its button is clicked (푸시 클릭)
+Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}   any trigger, before or after the init tag
+```
+- The template only hands the task result to the dataLayer. Rendering is up to your tag, including client channels made with 기존 편집 (in-app message layouts): the web SDK delivers the layout as JSON in `content` and does not draw it.
+- The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it.
+- **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
+- **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
+- **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
+
+Limits:
+- Engage and experiment tags work only with the main instance. With **하위 인스턴스로 보내기** on, they fail instead of sending to another project.
+- The module files are loaded from `https://sdk.apps.thinkingai.io/web/`. To host them yourself, change the URL constants in the template code and the `inject_script` permission.
+- Not supported by the template: `setCustomBucketId`, `customFetchParams` and other experiment SDK options beyond the ones in the init tag.
 
 ### Best practices
 - Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.
@@ -145,6 +164,8 @@ Engage setup: fire a Custom HTML or other tag on Custom Event `te_strategy_trigg
 
 ### Troubleshooting
 - **"SDK not found"**: the init tag must fire before tracking tags; instance names must match; check App ID and server URL.
+- **Permission error on the instance name** (the init tag never finishes): the template's permissions allow only `ta` for the init tag, and `ta` or `thinkingdata` for other tags. Keep the default `ta`.
+- **`te_experiment_ready` never fires**: the remote config request failed (HTTP error, network, ad blocker). See the time-limit advice above.
 - **Events not appearing**: check the network tab for successful requests, check event naming, enable debug logging.
 - **Validation errors**: read the field error message, fill required fields, check value formats.
 
