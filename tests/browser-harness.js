@@ -103,6 +103,15 @@ const injects = (page) => page.evaluate(() => window.__calls.filter((c) => c[0] 
 const events = (page) => page.evaluate(() => (window.dataLayer || []).map((x) => x && x.event));
 
 (async () => {
+  // S0: 모듈 묶음 표시 조건. GTM 은 숨은 필드 값을 저장하지 않는다 — useSubInstance 값이 없는 옛 태그(하위 인스턴스 옵션 전 템플릿으로 만든 것)에서도
+  // 모듈 묶음이 보이려면 [useSubInstance EQUALS false] 가 아니라 [NOT_EQUALS true] 여야 한다(2026-12-19 GTM API 로 두 조건 비교 확인).
+  {
+    const params = JSON.parse(src.split(/^___TEMPLATE_PARAMETERS___\n/m)[1].split(/\n\n\n___/)[0]);
+    const find = (list) => { for (const p of list) { if (p.name === 'modulesGroup') return p; if (p.subParams) { const f = find(p.subParams); if (f) return f; } } return null; };
+    const g = find(params);
+    const cond = JSON.stringify(g && g.enablingConditions);
+    check('S0 모듈 묶음 조건 = useSubInstance NOT_EQUALS true', cond === JSON.stringify([{ paramName: 'useSubInstance', paramValue: true, type: 'NOT_EQUALS' }]), cond);
+  }
   await new Promise((r) => server.listen(18090, r));
   const browser = await chromium.launch({ executablePath: CHROME });
   try {
