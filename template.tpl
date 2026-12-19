@@ -84,35 +84,35 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "userSet",
-        "displayValue": "⚙️ 사용자 속성 설정 (userSet)"
+        "displayValue": "⚙️ 유저 속성 설정 (userSet)"
       },
       {
         "value": "userSetOnce",
-        "displayValue": "⚙️ 사용자 속성 일회 설정 (userSetOnce)"
+        "displayValue": "⚙️ 유저 속성 일회 설정 (userSetOnce)"
       },
       {
         "value": "userAdd",
-        "displayValue": "⚙️ 사용자 속성 증가 (userAdd)"
+        "displayValue": "⚙️ 유저 속성 증가 (userAdd)"
       },
       {
         "value": "userUnset",
-        "displayValue": "⚙️ 사용자 속성 값 삭제 (userUnset)"
+        "displayValue": "⚙️ 유저 속성 값 삭제 (userUnset)"
       },
       {
         "value": "userDel",
-        "displayValue": "⚙️ 사용자 속성 여러 개 값 삭제 (userUnset)"
+        "displayValue": "⚙️ 유저 속성 여러 개 값 삭제 (userUnset)"
       },
       {
         "value": "userDelete",
-        "displayValue": "⚙️ 모든 사용자 속성 삭제 (userDelete)"
+        "displayValue": "⚙️ 모든 유저 속성 삭제 (userDelete)"
       },
       {
         "value": "userAppend",
-        "displayValue": "⚙️ 사용자 속성 배열에 값 추가 (userAppend)"
+        "displayValue": "⚙️ 유저 속성 배열에 값 추가 (userAppend)"
       },
       {
         "value": "userUniqAppend",
-        "displayValue": "⚙️ 사용자 속성 배열에 중복없이 값 추가 (userUniqAppend)"
+        "displayValue": "⚙️ 유저 속성 배열에 중복없이 값 추가 (userUniqAppend)"
       },
       {
         "value": "setSuperProperties",
@@ -860,7 +860,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userSetGroup",
-    "displayName": "⚙️ 사용자 속성 설정",
+    "displayName": "⚙️ 유저 속성 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -878,7 +878,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SIMPLE_TABLE",
         "name": "setUserProperties",
-        "displayName": "👤 사용자 속성 목록 (필수)",
+        "displayName": "👤 유저 속성 목록 (필수)",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -897,11 +897,11 @@ ___TEMPLATE_PARAMETERS___
           }
         ],
         "help": "👥 로그인한 사용자에게 설정할 속성들입니다. \u003cbr\u003e💡 userSet: 매번 값을 덮어씌웁니다 / userSetOnce: 최초 1회만 설정됩니다 \u003cbr\u003e🔍 예시: 나이, 회원등급, 거주지역 등 사용자 특성 정보",
-        "newRowButtonText": "➕ 사용자 속성 추가",
+        "newRowButtonText": "➕ 유저 속성 추가",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ 최소 하나의 사용자 속성을 추가해주세요."
+            "errorMessage": "❌ 최소 하나의 유저 속성을 추가해주세요."
           }
         ]
       }
@@ -910,7 +910,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userAddGroup",
-    "displayName": "📈 사용자 속성 숫자 증가",
+    "displayName": "📈 유저 속성 숫자 증가",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -947,7 +947,7 @@ ___TEMPLATE_PARAMETERS___
             ]
           }
         ],
-        "help": "🧮 기존 숫자 값에 지정된 숫자를 더합니다. \u003cbr\u003e💡 예시: 로그인 횟수 +1, 적립금 +100포인트 \u003cbr\u003e⚠️ 주의: 사용자 속성이 숫자 타입이어야 합니다",
+        "help": "🧮 기존 숫자 값에 지정된 숫자를 더합니다. \u003cbr\u003e💡 예시: 로그인 횟수 +1, 적립금 +100포인트 \u003cbr\u003e⚠️ 주의: 유저 속성이 숫자 타입이어야 합니다",
         "newRowButtonText": "➕ 증가 속성 추가",
         "valueValidators": [
           {
@@ -961,7 +961,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userDelGroup",
-    "displayName": "사용자 속성 삭제",
+    "displayName": "유저 속성 삭제",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -976,7 +976,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "deleteProperties",
         "displayName": "📝 삭제할 속성 목록 (필수)",
         "simpleValueType": true,
-        "help": "값을 지울 유저 속성들을 쉼표(,)로 구분하여 입력하세요. 속성마다 userUnset 을 보내 값을 비웁니다(NULL). \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e⚠️ 유저 자체를 지우려면 [모든 사용자 속성 삭제] 태그를 쓰세요.",
+        "help": "값을 지울 유저 속성들을 쉼표(,)로 구분하여 입력하세요. 속성마다 userUnset 을 보내 값을 비웁니다(NULL). \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e⚠️ 유저 자체를 지우려면 [모든 유저 속성 삭제] 태그를 쓰세요.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -1130,7 +1130,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "firstCheckId",
         "displayName": "🔑 최초 확인 ID (선택사항)",
         "simpleValueType": true,
-        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 해당 사용자 ID 기준으로 판단"
+        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 해당 유저 ID 기준으로 판단"
       },
       {
         "type": "SIMPLE_TABLE",
@@ -1283,7 +1283,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "setDistinctIdGroup",
-    "displayName": "🔑 비로그인 사용자 ID 설정",
+    "displayName": "🔑 비로그인 유저 ID 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1302,7 +1302,7 @@ ___TEMPLATE_PARAMETERS___
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ 비로그인 사용자 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
+            "errorMessage": "❌ 비로그인 유저 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
           }
         ]
       }
@@ -1311,7 +1311,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userUnsetGroup",
-    "displayName": "사용자 속성 값 삭제",
+    "displayName": "유저 속성 값 삭제",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1338,7 +1338,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userAppendGroup",
-    "displayName": "사용자 속성 배열에 값 추가",
+    "displayName": "유저 속성 배열에 값 추가",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1356,7 +1356,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SIMPLE_TABLE",
         "name": "appendUserProperties",
-        "displayName": "사용자 속성",
+        "displayName": "유저 속성",
         "simpleTableColumns": [
           {
             "defaultValue": "",

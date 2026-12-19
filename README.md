@@ -60,7 +60,7 @@ Event Properties:  button_id: "cta_button", page_section: "header"
 Tag Type: 👤 로그인 (login)
 Account ID: {{User ID Variable}}
 
-Tag Type: ⚙️ 사용자 속성 설정 (userSet)
+Tag Type: ⚙️ 유저 속성 설정 (userSet)
 User Properties:   membership_level: "premium", preferred_language: "ko"
 
 Tag Type: 🌍 공통 속성 설정 (setSuperProperties)
