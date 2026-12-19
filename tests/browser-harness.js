@@ -6,6 +6,8 @@
 //   종료 코드 0 = 모두 통과. 포트 18090 을 쓴다.
 //   S9~S12 는 2026-12-19 새 눈 검토에서 나온 결함(두 번째 init 의 모듈 무시, 파일 실패 때 실험 이벤트 없음, 운영 결과 합쳐짐)의 재현 시험이다.
 //   S13~S19 는 고객 배포 준비(2026-12-19)에서 찾은 것: 운영 도달 이벤트·클라이언트 파라미터 태그, 로그인 뒤 실험 값 다시 받기, 권한.
+//   S20~S21 은 같은 날 새 눈 검토에서 나온 예전 결함: 권한에 없는 SDK 함수(공통 속성 해제·전체삭제, 사용자 속성 삭제, thinkingdata 의 시간측정),
+//   SDK 에 없는 함수(unsetSuperProperties, autoTrackSinglePage), 속성 삭제 태그가 유저를 통째로 지우는 SDK userDel 을 가리키던 것(권한이 없어 실제 GTM 에서는 권한 오류로 멈췄다).
 //
 // - GTM 처럼 템플릿 권한(WEB_PERMISSIONS)을 검사한다: 권한에 없는 전역·스크립트 주소·데이터 영역 키를 쓰면 오류로 기록한다.
 // - createQueue('dataLayer') 로 보낸 값은 GTM 데이터 모델처럼 합쳐 두고 copyFromDataLayer 가 그것을 읽는다.
@@ -386,6 +388,47 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       check('S19 도움말 안내', exp.includes('다시 받') && st.includes('운영 도달 이벤트') && st.includes('운영 클라이언트 파라미터'), '');
     }
 
+    // S20: 템플릿이 부르는 SDK 함수는 세 경로(ta · thinkingdata · 하위 인스턴스) 모두 실행 권한이 있고, 실제 SDK 에 있다
+    {
+      const methods = [...new Set([...sandbox.matchAll(/callTE(?:[0-3]|Each)\('([A-Za-z]+)'/g)].map((m) => m[1]))].sort();
+      const noPerm = [];
+      for (const prefix of ['ta', 'thinkingdata', 'thinkingdata.gtmSub']) for (const m of methods) if (!(PERMS.globals[prefix + '.' + m] || '').includes('x')) noPerm.push(prefix + '.' + m);
+      check('S20 SDK 함수 실행 권한 빠짐 없음', noPerm.length === 0, noPerm.join(' '));
+      // 권한 키가 두 번 들어가면 GTM 가져오기·갤러리 검사가 거부할 수 있다(readPermissions 는 객체라 겹친 것이 저절로 합쳐진다)
+      const rawKeys = JSON.parse(section('WEB_PERMISSIONS')).filter((x) => x.instance.key.publicId === 'access_globals')
+        .flatMap((x) => x.instance.param.find((q) => q.key === 'keys').value.listItem.map((it) => it.mapValue[0].string));
+      const dup = rawKeys.filter((k, i) => rawKeys.indexOf(k) !== i);
+      check('S20 권한 키가 겹치지 않음', dup.length === 0, dup.join(' '));
+      const { ctx, page } = await newPage(browser);
+      await run(page, { ...INIT });
+      const missing = await page.evaluate((ms) => ms.filter((m) => typeof window.thinkingdata[m] !== 'function'), methods);
+      check('S20 부르는 함수가 실제 분석 SDK 에 있음', missing.length === 0, missing.join(' '));
+      await ctx.close();
+    }
+    // S21: 속성 삭제 · 공통 속성 해제 · 전체삭제 · 시간측정 태그가 권한 검사 아래에서 끝나고, 유저 삭제(userDel)를 부르지 않는다
+    {
+      const { ctx, page } = await newPage(browser);
+      await run(page, { ...INIT });
+      const id = { instanceNameOther: 'ta', enableLogging: true };
+      const r1 = await runWithin(page, { tagType: 'userDel', deleteProperties: 'temp_a, temp_b', ...id });
+      const unset = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'ta.userUnset').map((c) => c[1][0]));
+      check('S21 사용자 속성 삭제 → 속성마다 userUnset, 유저 삭제 안 함', r1 === 'success' && JSON.stringify(unset) === '["temp_a","temp_b"]' && (await callCount(page, 'ta.userDel')) === 0 && (await callCount(page, 'ta.userDelete')) === 0, `${r1} ${JSON.stringify(unset)}`);
+      await run(page, { tagType: 'setSuperProperties', superProperties: [{ name: 'sp_a', value: '1' }, { name: 'sp_b', value: '2' }, { name: 'sp_c', value: '3' }], ...id });
+      const r2 = await runWithin(page, { tagType: 'unsetSuperProperties', unsetSuperProperties: 'sp_a,sp_b', ...id });
+      const left = await page.evaluate(() => Object.keys(window.ta.getSuperProperties()));
+      check('S21 공통 속성 해제 → 적은 것만 빠짐', r2 === 'success' && JSON.stringify(left) === '["sp_c"]', `${r2} ${JSON.stringify(left)}`);
+      const r3 = await runWithin(page, { tagType: 'clearSuperProperties', ...id });
+      const left2 = await page.evaluate(() => Object.keys(window.ta.getSuperProperties()));
+      check('S21 공통 속성 전체삭제', r3 === 'success' && left2.length === 0, `${r3} ${JSON.stringify(left2)}`);
+      const r4 = await runWithin(page, { tagType: 'timeEvent', timeEventName: 'harness_timer', instanceNameOther: 'thinkingdata', enableLogging: true });
+      check('S21 thinkingdata 이름으로 시간측정', r4 === 'success', r4);
+      const r5 = await runWithin(page, { tagType: 'autoTrackSinglePage', ...id });
+      const q = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'ta.quick').map((c) => c[1][0]));
+      const miss = await page.evaluate(() => window.__calls.filter((c) => c[0] === 'call-missing').map((c) => c[1]));
+      check('S21 단일 페이지 조회 → quick(autoTrack), 없는 함수 호출 없음', r5 === 'success' && JSON.stringify(q) === '["autoTrack"]' && miss.length === 0, `${r5} ${JSON.stringify(q)} ${JSON.stringify(miss)}`);
+      check('S21 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
   } finally {
     await browser.close();
     server.close();

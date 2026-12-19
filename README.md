@@ -10,9 +10,9 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **🚀 Initialization (`init`)**: App ID, server URL, SDK CDN URL, instance name (default `ta`), debug logging, remote config fetch toggle (`disableRConfig`), disabling selected preset properties
 - **🤖 Auto-collection** (init tag): `ta_page_show` / `ta_page_hide`, `ta_pageview` (SDK v2.4.0+), `ta_page_click` (SDK v2.5.0+). `ta_pageview` / `ta_page_click` are **off by default** (opt-in) to avoid unexpected data volume. Optional static common properties for all auto-collected events.
 - **📊 Events**: `track`, `pageview` (sends `ta_pageview` manually), `trackFirst`, `trackUpdate`, `trackOverwrite`, `timeEvent`
-- **🖱️ Clicks & SPA** *(new in v2.1.0)*: `trackLink` (click listeners by tag / class / id), `autoTrackSinglePage` (re-trigger page view on SPA route changes)
-- **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel`, `userDelete`, `userAppend`, `userUniqAppend`
-- **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties`, `clearSuperProperties`, `setPageProperty`
+- **🖱️ Clicks & SPA** *(new in v2.1.0)*: `trackLink` (click listeners by tag / class / id), `autoTrackSinglePage` (sends `ta_pageview` with the current page's properties on SPA route changes, via the SDK's `quick('autoTrack')`)
+- **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel` (unsets several properties: one `userUnset` per name), `userDelete` (deletes the user), `userAppend`, `userUniqAppend`
+- **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties` (one `unsetSuperProperty` per name), `clearSuperProperties`, `setPageProperty`
 - **🔢 Keep raw values** *(new in v2.2.0)*: global setting to send property values with the variable's own type (no string-to-number conversion), off by default
 - **🧩 Engage & experiment modules** *(new in v2.3.0)*: opt-in in the init tag. Loads the AE web SDKs for remote config, client-triggered engage tasks (`TDStrategy`) and A/B experiments (`TDExperiment`, AE 6.1+) and bridges them to the dataLayer. New tag types: experiment values → dataLayer, experiment exposure, engage receipt event (delivery funnel), engage client params
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
@@ -94,7 +94,7 @@ Event Properties:  section: "header"
 > Listeners are attached only to elements present when the tag fires. For elements created later (e.g. after route changes), fire `trackLink` again.
 
 ### SPA page views
-- `autoTrackSinglePage` tag type (📄 단일 페이지 조회 갱신): fire it on a **History Change** trigger.
+- `autoTrackSinglePage` tag type (📄 단일 페이지 조회 보내기): fire it on a **History Change** trigger. Don't use it together with the init tag's `ta_pageview` auto-collection, which already sends a page view on route changes (you would count each page twice).
 - Or enable auto-collection in the init tag's **🤖 자동 수집 설정** group:
 ```
 ☑ 📄 ta_pageview   (SDK v2.4.0+)

@@ -48,7 +48,7 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "autoTrackSinglePage",
-        "displayValue": "📄 단일 페이지 조회 갱신 (autoTrackSinglePage)"
+        "displayValue": "📄 단일 페이지 조회 보내기 (ta_pageview, quick)"
       },
       {
         "value": "trackLink",
@@ -100,7 +100,7 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "userDel",
-        "displayValue": "⚙️ 사용자 속성 삭제 (userDel)"
+        "displayValue": "⚙️ 사용자 속성 여러 개 값 삭제 (userUnset)"
       },
       {
         "value": "userDelete",
@@ -120,7 +120,7 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "unsetSuperProperties",
-        "displayValue": "🌍 공통 속성 해제 (unsetSuperProperties)"
+        "displayValue": "🌍 공통 속성 해제 (unsetSuperProperty)"
       },
       {
         "value": "clearSuperProperties",
@@ -971,7 +971,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "deleteProperties",
         "displayName": "📝 삭제할 속성 목록 (필수)",
         "simpleValueType": true,
-        "help": "⚠️ 영구적으로 삭제할 사용자 속성들을 쉼표(,)로 구분하여 입력하세요. \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e📊 사용 사례: 임시 데이터, 더 이상 사용하지 않는 속성 정리",
+        "help": "값을 지울 유저 속성들을 쉼표(,)로 구분하여 입력하세요. 속성마다 userUnset 을 보내 값을 비웁니다(NULL). \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e⚠️ 유저 자체를 지우려면 [모든 사용자 속성 삭제] 태그를 쓰세요.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -2384,7 +2384,11 @@ function executeEventSending() {
       }).filter(function(item) {
         return item.length > 0;
       });
-      callTE1('userDel', deleteProps);
+      // SDK 의 userDel 은 유저 자체를 지운다(userDelete 와 같음). 이 태그는 적은 속성의 값만 지운다
+      if (deleteProps.length === 0) {
+        return fail('Delete properties are required for userDel');
+      }
+      callTEEach('userUnset', deleteProps);
       break;
       
     case 'unsetSuperProperties':
@@ -2396,7 +2400,11 @@ function executeEventSending() {
       }).filter(function(item) {
         return item.length > 0;
       });
-      callTE1('unsetSuperProperties', unsetProps);
+      // SDK 함수는 unsetSuperProperty(이름 하나) — 이름마다 부른다
+      if (unsetProps.length === 0) {
+        return fail('Unset properties are required for unsetSuperProperties');
+      }
+      callTEEach('unsetSuperProperty', unsetProps);
       break;
       
     case 'clearSuperProperties':
@@ -2530,7 +2538,8 @@ function executeEventSending() {
       break;
 
     case 'autoTrackSinglePage':
-      callTE0('autoTrackSinglePage');
+      // SDK 에 autoTrackSinglePage 함수는 없다. 현재 페이지 정보를 붙여 ta_pageview 를 보내는 SDK 함수는 quick('autoTrack')
+      callTE1('quick', 'autoTrack');
       break;
 
     default:
@@ -2625,6 +2634,22 @@ function callTE0(method) {
     callInWindow('thinkingdata.' + method);
     success('Successfully called thinkingdata.' + method);
   }
+}
+
+// 같은 SDK 함수를 값마다 한 번씩 부르고 태그는 한 번만 성공으로 끝낸다
+function callTEEach(method, args) {
+  let target = SUB_INSTANCE_PATH;
+  if (!data.sendToSubInstance) {
+    const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
+    target = copyFromWindow(instanceName) ? instanceName : 'thinkingdata';
+  }
+  let i = 0;
+  while (i < args.length) {
+    log('Calling ' + target + '.' + method, args[i]);
+    callInWindow(target + '.' + method, args[i]);
+    i++;
+  }
+  success('Successfully called ' + target + '.' + method + ' x' + args.length);
 }
 
 // =============================================================================
@@ -4352,39 +4377,8 @@ ___WEB_PERMISSIONS___
                   { "type": 8, "boolean": true }
                 ]
               },
-              {
-                "type": 3,
-                "mapKey": [
-                  { "type": 1, "string": "key" },
-                  { "type": 1, "string": "read" },
-                  { "type": 1, "string": "write" },
-                  { "type": 1, "string": "execute" }
-                ],
-                "mapValue": [
-                  { "type": 1, "string": "ta.autoTrackSinglePage" },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": true }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  { "type": 1, "string": "key" },
-                  { "type": 1, "string": "read" },
-                  { "type": 1, "string": "write" },
-                  { "type": 1, "string": "execute" }
-                ],
-                "mapValue": [
-                  { "type": 1, "string": "thinkingdata.autoTrackSinglePage" },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": true }
-                ]
-              },
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
-              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.autoTrackSinglePage"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.login"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.logout"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.quick"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
@@ -4420,7 +4414,15 @@ ___WEB_PERMISSIONS___
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
               {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
-              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.timeEvent"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.timeEvent"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
             ]
           }
         }
