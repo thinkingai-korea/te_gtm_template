@@ -169,11 +169,11 @@ ___TEMPLATE_PARAMETERS___
         "name": "appId",
         "displayName": "📋 App ID (필수)",
         "simpleValueType": true,
-        "help": "💡 Thinking Engine 프로젝트 관리에서 확인할 수 있는 프로젝트 고유 ID입니다. \u003cbr\u003e📍 위치: 오른쪽 상단에 톱니바퀴 아이콘 -\u003e 프로젝트 관리 -\u003e 구성",
+        "help": "💡 프로젝트 관리에서 확인할 수 있는 프로젝트 고유 ID입니다. \u003cbr\u003e📍 위치: 오른쪽 상단에 톱니바퀴 아이콘 -\u003e 프로젝트 관리 -\u003e 구성",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ App ID는 필수 입력 항목입니다. Thinking Engine 대시보드에서 확인하세요."
+            "errorMessage": "❌ App ID는 필수 입력 항목입니다. 프로젝트 관리 화면에서 확인하세요."
           },
           {
             "type": "REGEX",
