@@ -19,7 +19,7 @@ Instead of separate initialization and event tags, one template covers SDK initi
 
 ## 📌 Status
 - Stable. Template version **2.3.0** (see [metadata.yaml](metadata.yaml) change notes).
-- Last commit: 2026-06-14.
+- Last commit: 2026-12-19.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
 ## 🛠️ Quick Start
@@ -40,6 +40,9 @@ template.tpl    # the GTM template (TERMS_OF_SERVICE, INFO, TEMPLATE_PARAMETERS,
 metadata.yaml   # Template Gallery metadata and per-version change notes
 README.md
 LICENSE         # Apache 2.0
+tests/
+  browser-harness.js   # runs the template's sandboxed code in headless Chrome with mocked GTM APIs (how to run: file header)
+  gtm-live/            # builds a small probe template from the module code and checks it in a published test container
 ```
 
 ## ⚙️ Configuration
