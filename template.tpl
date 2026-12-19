@@ -514,8 +514,8 @@ ___TEMPLATE_PARAMETERS___
         "enablingConditions": [
           {
             "paramName": "useSubInstance",
-            "paramValue": false,
-            "type": "EQUALS"
+            "paramValue": true,
+            "type": "NOT_EQUALS"
           }
         ],
         "subParams": [
