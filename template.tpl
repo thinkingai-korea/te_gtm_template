@@ -643,12 +643,17 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "trackGroup",
-    "displayName": "📊 기본 이벤트 전송 설정",
+    "displayName": "📊 이벤트 전송 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
         "paramName": "tagType",
         "paramValue": "track",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "tagType",
+        "paramValue": "strategyReceipt",
         "type": "EQUALS"
       }
     ],
@@ -658,7 +663,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "trackEventName",
         "displayName": "🏷️ 이벤트 이름 (필수)",
         "simpleValueType": true,
-        "help": "📝 사용자 행동을 나타내는 이벤트 이름입니다. \u003cbr\u003e💡 예시: button_click, page_view, purchase_complete \u003cbr\u003e⚙️ 규칙: 영문자로 시작, 숫자/영문자/언더스코어(_)만 사용, 최대 50자",
+        "help": "📝 사용자 행동을 나타내는 이벤트 이름입니다. \u003cbr\u003e💡 예시: button_click, page_view, purchase_complete \u003cbr\u003e⚙️ 규칙: 영문자로 시작, 숫자/영문자/언더스코어(_)만 사용, 최대 50자\u003cbr\u003e📣 [운영 도달 이벤트] 태그에서는 [운영 설정 → 채널 설정 → 클라이언트 채널]의 [도달 퍼널 설정]에서 단계(실제 도달 · 푸시 클릭)에 연결한 이벤트 이름을 넣습니다. 마지막 te_strategy_trigger 결과의 #ops_receipt_properties 를 붙여 보내며, 이 속성이 있어야 작업 데이터에 도달 · 클릭이 집계됩니다. 팝업을 띄운 때와 버튼을 누른 때에 각각 실행하고, te_strategy_trigger 보다 먼저 실행하면 실패합니다.",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
@@ -702,7 +707,7 @@ ___TEMPLATE_PARAMETERS___
             "valueHint": "{{product_id}}, premium, electronics 등"
           }
         ],
-        "help": "📊 이벤트와 함께 전송할 추가 정보들입니다. \u003cbr\u003e💡 GTM 변수 사용 가능: {{variable_name}} 형태로 입력",
+        "help": "📊 이벤트와 함께 전송할 추가 정보들입니다. \u003cbr\u003e💡 GTM 변수 사용 가능: {{variable_name}} 형태로 입력\u003cbr\u003e📣 [운영 도달 이벤트] 태그에서는 #ops_receipt_properties 를 템플릿이 붙이므로 여기에 넣지 않습니다.",
         "newRowButtonText": "➕ 속성 추가"
       }
     ]
@@ -1548,61 +1553,27 @@ ___TEMPLATE_PARAMETERS___
     ]
   },
   {
-    "type": "GROUP",
-    "name": "strategyReceiptGroup",
-    "displayName": "📣 운영 도달 이벤트 설정",
-    "groupStyle": "ZIPPY_OPEN",
-    "enablingConditions": [
+    "type": "SIMPLE_TABLE",
+    "name": "clientParams",
+    "displayName": "🎛️ 운영 클라이언트 파라미터",
+    "simpleTableColumns": [
       {
-        "paramName": "tagType",
-        "paramValue": "strategyReceipt",
-        "type": "EQUALS"
-      }
-    ],
-    "subParams": [
-      {
+        "defaultValue": "",
+        "displayName": "이름",
+        "name": "name",
         "type": "TEXT",
-        "name": "receiptEventName",
-        "displayName": "🏷️ 이벤트 이름 (필수)",
-        "simpleValueType": true,
-        "valueHint": "ops_show",
-        "help": "[운영 설정 → 채널 설정 → 클라이언트 채널]의 [도달 퍼널 설정]에서 단계(실제 도달 · 푸시 클릭)에 연결한 이벤트 이름입니다.\u003cbr\u003e✅ 마지막 te_strategy_trigger 결과의 #ops_receipt_properties 를 붙여 보냅니다. 이 속성이 있어야 작업 데이터에 도달 · 클릭이 집계됩니다.\u003cbr\u003e💡 팝업을 띄운 때(실제 도달)와 버튼을 누른 때(푸시 클릭)에 각각 실행하세요.\u003cbr\u003e⚠️ te_strategy_trigger 보다 먼저 실행하면 실패합니다. 작업이 연달아 트리거되면 마지막 결과의 값이 붙습니다.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ]
+        "isUnique": true,
+        "valueHint": "vip_level"
       },
       {
-        "type": "SIMPLE_TABLE",
-        "name": "receiptProperties",
-        "displayName": "🔧 함께 보낼 속성 (선택사항)",
-        "simpleTableColumns": [
-          {
-            "defaultValue": "",
-            "displayName": "이름",
-            "name": "name",
-            "type": "TEXT",
-            "valueHint": "slot"
-          },
-          {
-            "defaultValue": "",
-            "displayName": "값",
-            "name": "value",
-            "type": "TEXT",
-            "valueHint": "home_popup"
-          }
-        ],
-        "help": "도달 이벤트에 함께 보낼 속성입니다. #ops_receipt_properties 는 템플릿이 붙이므로 여기에 넣지 않습니다.",
-        "newRowButtonText": "➕ 추가"
+        "defaultValue": "",
+        "displayName": "값 (비우면 지움)",
+        "name": "value",
+        "type": "TEXT",
+        "valueHint": "3"
       }
-    ]
-  },
-  {
-    "type": "GROUP",
-    "name": "strategyClientParamsGroup",
-    "displayName": "📣 운영 클라이언트 파라미터 설정",
-    "groupStyle": "ZIPPY_OPEN",
+    ],
+    "help": "클라이언트 트리거 작업의 [클라이언트 조건]에서 쓰는 값입니다(TDStrategy.addClientParams). 클라이언트 채널의 [전송 ID]로도 고를 수 있습니다. 여러 번 넣으면 합쳐지고, SDK 가 브라우저 저장소에 두므로 지울 때까지 다음 페이지에서도 그대로 쓰입니다.\u003cbr\u003e🗑️ 값 칸을 비우면 그 파라미터를 지웁니다(TDStrategy.removeClientParam). 값에 넣은 변수가 아직 값이 없으면(undefined) 그 줄은 건너뛰고, 저장된 값을 그대로 둡니다.\u003cbr\u003e⚠️ 이름과 값 형식은 [운영 설정 → 클라이언트 파라미터]에 등록한 것과 같아야 합니다. 숫자처럼 보이는 값을 글자로 보내려면 전역 설정의 [속성 값을 바꾸지 않고 그대로 보내기]를 켜세요.\u003cbr\u003e💡 운영 모듈이 붙기 전에 실행돼도 값을 모아 두었다가 모듈이 붙을 때 넣습니다(같은 페이지 안).",
     "enablingConditions": [
       {
         "paramName": "tagType",
@@ -1610,39 +1581,7 @@ ___TEMPLATE_PARAMETERS___
         "type": "EQUALS"
       }
     ],
-    "subParams": [
-      {
-        "type": "SIMPLE_TABLE",
-        "name": "clientParams",
-        "displayName": "🎛️ 넣을 클라이언트 파라미터",
-        "simpleTableColumns": [
-          {
-            "defaultValue": "",
-            "displayName": "이름",
-            "name": "name",
-            "type": "TEXT",
-            "valueHint": "vip_level"
-          },
-          {
-            "defaultValue": "",
-            "displayName": "값",
-            "name": "value",
-            "type": "TEXT",
-            "valueHint": "3"
-          }
-        ],
-        "help": "클라이언트 트리거 작업의 [클라이언트 조건]에서 쓰는 값입니다(TDStrategy.addClientParams). 클라이언트 채널의 [전송 ID]로도 고를 수 있습니다. 여러 번 넣으면 합쳐지고, SDK 가 브라우저 저장소에 두므로 지울 때까지 다음 페이지에서도 그대로 쓰입니다.\u003cbr\u003e⚠️ 이름과 값 형식은 [운영 설정 → 클라이언트 파라미터]에 등록한 것과 같아야 합니다. 숫자처럼 보이는 값을 글자로 보내려면 전역 설정의 [속성 값을 바꾸지 않고 그대로 보내기]를 켜세요.\u003cbr\u003e💡 운영 모듈이 붙기 전에 실행돼도 값을 모아 두었다가 모듈이 붙을 때 넣습니다(같은 페이지 안).",
-        "newRowButtonText": "➕ 추가"
-      },
-      {
-        "type": "TEXT",
-        "name": "removeClientParams",
-        "displayName": "🗑️ 지울 클라이언트 파라미터 (선택사항)",
-        "simpleValueType": true,
-        "valueHint": "vip_level, coupon_id",
-        "help": "쉼표로 나눈 이름입니다(TDStrategy.removeClientParam). 넣을 값과 지울 이름 중 하나는 있어야 합니다."
-      }
-    ]
+    "newRowButtonText": "➕ 추가"
   }
 ]
 
@@ -2197,17 +2136,6 @@ function executeExperimentTag() {
 // 운영 태그 (도달 이벤트 · 클라이언트 파라미터)
 // =============================================================================
 
-function splitList(text) {
-  if (!text) {
-    return [];
-  }
-  return text.split(',').map(function(item) {
-    return item.trim();
-  }).filter(function(item) {
-    return item.length > 0;
-  });
-}
-
 function readPendingClientParams() {
   const saved = templateStorage.getItem(STRATEGY_PENDING_KEY);
   return saved ? JSON.parse(saved) : [];
@@ -2238,22 +2166,40 @@ function applyPendingClientParams() {
 
 function executeStrategyTag() {
   if (data.tagType === 'strategyClientParams') {
-    const ops = [];
-    // normalizeTable 과 같은 기준(이름이 있는 행)으로 센다 — 이름이 빈 행만 있으면 넣을 값이 없는 것이다
-    const namedRows = (data.clientParams || []).filter(function(row) {
-      return row && row.name && row.value !== undefined;
-    });
-    if (namedRows.length > 0) {
-      ops.push({type: 'add', params: convertPropertiesToObject(namedRows)});
-    }
-    const removeKeys = splitList(data.removeClientParams);
+    // 이름이 있는 행만 쓰고, 같은 이름이면 뒤 줄이 이긴다.
+    // 값 칸이 빈 글자면 그 파라미터를 지운다. 값이 없는 변수(undefined · null)는 건너뛴다.
+    // 변수가 채워지기 전에 실행돼도 앞 페이지에서 넣어 둔 값을 지우지 않게 하려는 것이다
+    const latest = {};
+    const names = [];
+    const rows = data.clientParams || [];
     let i = 0;
-    while (i < removeKeys.length) {
-      ops.push({type: 'remove', key: removeKeys[i]});
+    while (i < rows.length) {
+      const row = rows[i];
+      if (row && row.name && row.value !== undefined && row.value !== null) {
+        if (!latest[row.name]) {
+          names.push(row.name);
+        }
+        latest[row.name] = row;
+      }
       i++;
     }
+    const addRows = [];
+    const removeOps = [];
+    i = 0;
+    while (i < names.length) {
+      const last = latest[names[i]];
+      if (last.value === '') {
+        removeOps.push({type: 'remove', key: last.name});
+      } else {
+        addRows.push(last);
+      }
+      i++;
+    }
+    const ops = addRows.length > 0
+      ? [{type: 'add', params: convertPropertiesToObject(addRows)}].concat(removeOps)
+      : removeOps;
     if (ops.length === 0) {
-      return fail('Client params to set or remove are required');
+      return fail('No client params to set or remove (names are empty or variables have no value)');
     }
     if (copyFromWindow('te_strategy_module') === true) {
       applyClientParamOps(ops);
@@ -2265,17 +2211,18 @@ function executeStrategyTag() {
     return;
   }
 
-  // 운영 도달 이벤트: 마지막 운영 결과의 회신 속성을 붙여야 채널 도달 퍼널(실제 도달 · 푸시 클릭)에 집계된다
-  if (!data.receiptEventName) {
+  // 운영 도달 이벤트: 마지막 운영 결과의 회신 속성을 붙여야 채널 도달 퍼널(실제 도달 · 푸시 클릭)에 집계된다.
+  // GTM 필드 수 상한(100) 때문에 [기본 이벤트 전송]의 이벤트 이름·속성 필드를 같이 쓴다
+  if (!data.trackEventName) {
     return fail('Event name is required for engage receipt event');
   }
   const opsProperties = copyFromDataLayer('te_strategy.opsProperties');
   if (!opsProperties || !opsProperties[OPS_RECEIPT_KEY]) {
     return fail('No engage trigger result in dataLayer (te_strategy). Run this tag after te_strategy_trigger.');
   }
-  const properties = convertPropertiesToObject(data.receiptProperties);
+  const properties = convertPropertiesToObject(data.trackEventProperties);
   properties[OPS_RECEIPT_KEY] = opsProperties[OPS_RECEIPT_KEY];
-  callTE2('track', data.receiptEventName, properties);
+  callTE2('track', data.trackEventName, properties);
 }
 
 // =============================================================================

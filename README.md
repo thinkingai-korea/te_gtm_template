@@ -141,20 +141,21 @@ Engage setup:
 ```
 Init tag:    ☑ 📣 운영 클라이언트 트리거 켜기
 Tag:         your popup tag (Custom HTML etc.)      trigger: Custom Event te_strategy_trigger   reads te_strategy.content
-Tag:         📣 운영 도달 이벤트  event: ops_show    fire when the popup is shown   (실제 도달)
-Tag:         📣 운영 도달 이벤트  event: ops_click   fire when its button is clicked (푸시 클릭)
+Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_show    fire when the popup is shown   (실제 도달)
+Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_click   fire when its button is clicked (푸시 클릭)
 Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}   any trigger, before or after the init tag
 ```
 - The template only hands the task result to the dataLayer. Rendering is up to your tag, including client channels made with 기존 편집 (in-app message layouts): the web SDK delivers the layout as JSON in `content` and does not draw it.
 - The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it.
-- **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
-- **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
+- **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** uses the same event name and properties fields as **📊 기본 이벤트 전송**. It sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
+- **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. A row with an empty value cell removes that param. A row whose variable has no value yet (undefined) is skipped, so a value set on an earlier page stays. If a name appears twice, the last row wins. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
 - **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
 Limits:
 - Engage and experiment tags work only with the main instance. With **하위 인스턴스로 보내기** on, they fail instead of sending to another project.
 - The module files are loaded from `https://sdk.apps.thinkingai.io/web/`. To host them yourself, change the URL constants in the template code and the `inject_script` permission.
 - Not supported by the template: `setCustomBucketId`, `customFetchParams` and other experiment SDK options beyond the ones in the init tag.
+- GTM limits the number of fields per template: it rejected this template at 105 fields (groups included) asking to remove 5, and accepted it at 100. The template is at 100, so a new field must replace or share an existing one.
 
 ### Best practices
 - Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.

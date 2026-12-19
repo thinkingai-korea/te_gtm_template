@@ -76,12 +76,13 @@ if (data.tagType === 'init') {
 params_all = json.loads(section('TEMPLATE_PARAMETERS', 'SANDBOXED_JS_FOR_WEB_TEMPLATE'))
 want = ['appId', 'serverUrl', 'enableExperiment', 'experimentAutoExposure', 'enableStrategy', 'strategyDebugMode',
         'enableSdkLogging', 'enableLogging', 'experimentKeys', 'experimentEventName', 'exposureFeatureKey',
-        'receiptEventName', 'receiptProperties', 'clientParams', 'removeClientParams', 'accountId', 'instanceNameOther']
+        'trackEventName', 'trackEventProperties', 'clientParams', 'accountId', 'instanceNameOther']
 found = {}
 def walk(lst):
     for p in lst:
         if p.get('name') in want and p.get('type') != 'GROUP':
-            q = {k: v for k, v in p.items() if k not in ('help', 'enablingConditions', 'valueHint')}
+            # 표시 조건을 빼므로 입력 검사(필수 등)도 뺀다. 남기면 다른 태그 타입 저장이 막힌다
+            q = {k: v for k, v in p.items() if k not in ('help', 'enablingConditions', 'valueHint', 'valueValidators')}
             found[p['name']] = q
         for k in ('subParams',):
             if k in p: walk(p[k])

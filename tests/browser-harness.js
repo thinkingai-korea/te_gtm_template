@@ -159,6 +159,11 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
     const g = find(params);
     const cond = JSON.stringify(g && g.enablingConditions);
     check('S0 모듈 묶음 조건 = useSubInstance NOT_EQUALS true', cond === JSON.stringify([{ paramName: 'useSubInstance', paramValue: true, type: 'NOT_EQUALS' }]), cond);
+    // GTM 은 필드를 묶음(GROUP)까지 세어 100개까지만 받는다. 넘으면 [가져오기]·저장이 막힌다(2026-12-19 105개에서 "remove 5 fields")
+    const countParams = (list) => list.reduce((n, p) => n + 1 + (p.subParams ? countParams(p.subParams) : 0)
+      + (p.radioItems || []).reduce((m, r) => m + (r.subParams ? countParams(r.subParams) : 0), 0), 0);
+    const total = countParams(params);
+    check('S0 필드 수(묶음 포함) 100개 이하', total <= 100, String(total));
   }
   await new Promise((r) => server.listen(18090, r));
   const browser = await chromium.launch({ executablePath: CHROME });
@@ -286,22 +291,23 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
     {
       const params = JSON.parse(section('TEMPLATE_PARAMETERS'));
       const items = params[0].selectItems.map((x) => x.value);
-      const rg = findParam(params, 'strategyReceiptGroup'); const cg = findParam(params, 'strategyClientParamsGroup');
+      // 필드 수 상한(100) 때문에 도달 이벤트는 [기본 이벤트 전송] 묶음을 같이 쓰고, 클라이언트 파라미터는 묶음 없는 표 하나다
+      const tg = findParam(params, 'trackGroup'); const cp = findParam(params, 'clientParams');
       check('S13 태그 타입에 운영 도달 이벤트·클라이언트 파라미터', items.includes('strategyReceipt') && items.includes('strategyClientParams'), JSON.stringify(items.slice(-4)));
-      check('S13 두 설정 묶음과 표시 조건', !!rg && !!cg && JSON.stringify(rg.enablingConditions) === JSON.stringify([{ paramName: 'tagType', paramValue: 'strategyReceipt', type: 'EQUALS' }]) && JSON.stringify(cg.enablingConditions) === JSON.stringify([{ paramName: 'tagType', paramValue: 'strategyClientParams', type: 'EQUALS' }]), JSON.stringify([rg && rg.enablingConditions, cg && cg.enablingConditions]));
+      check('S13 표시 조건: 기본 이벤트 묶음 = track 또는 strategyReceipt, 표 = strategyClientParams', !!tg && !!cp && JSON.stringify(tg.enablingConditions.map((c) => c.paramValue)) === '["track","strategyReceipt"]' && JSON.stringify(cp.enablingConditions) === JSON.stringify([{ paramName: 'tagType', paramValue: 'strategyClientParams', type: 'EQUALS' }]), JSON.stringify([tg && tg.enablingConditions, cp && cp.enablingConditions]));
     }
     // S14: 운영 도달 이벤트 — 마지막 운영 결과의 #ops_receipt_properties 를 붙여 보낸다(채널 [도달 퍼널 설정]이 이 속성으로 센다)
     {
       const { ctx, page } = await newPage(browser);
       await run(page, { ...INIT, enableStrategy: true });
-      const r0 = await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', instanceNameOther: 'ta', enableLogging: true });
+      const r0 = await run(page, { tagType: 'strategyReceipt', trackEventName: 'ops_show', instanceNameOther: 'ta', enableLogging: true });
       check('S14 운영 결과 전에 실행 → 실패', r0 === 'failure', r0);
       await page.evaluate(() => window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't1', content: { offer: 'a' }, opsProperties: { '#ops_receipt_properties': { ops_project_id: 1, ops_task_id: 't1' } } }));
-      const r1 = await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', receiptProperties: [{ name: 'slot', value: 'home' }], instanceNameOther: 'ta', enableLogging: true });
+      const r1 = await run(page, { tagType: 'strategyReceipt', trackEventName: 'ops_show', trackEventProperties: [{ name: 'slot', value: 'home' }], instanceNameOther: 'ta', enableLogging: true });
       const a1 = await lastArgs(page, 'ta.track');
       check('S14 도달 이벤트에 #ops_receipt_properties + 함께 보낼 속성', r1 === 'success' && JSON.stringify(a1) === JSON.stringify(['ops_show', { slot: 'home', '#ops_receipt_properties': { ops_project_id: 1, ops_task_id: 't1' } }]), r1 + ' ' + JSON.stringify(a1));
       await page.evaluate(() => window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't2', content: {}, opsProperties: { '#ops_receipt_properties': { ops_task_id: 't2' } } }));
-      await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_click', instanceNameOther: 'ta' });
+      await run(page, { tagType: 'strategyReceipt', trackEventName: 'ops_click', instanceNameOther: 'ta' });
       const a2 = await lastArgs(page, 'ta.track');
       check('S14 다음 운영 결과로 바뀌면 그 값(앞 작업 값이 섞이지 않음)', JSON.stringify(a2) === JSON.stringify(['ops_click', { '#ops_receipt_properties': { ops_task_id: 't2' } }]), JSON.stringify(a2));
       check('S14 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
@@ -319,17 +325,30 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       check('S15 운영 모듈이 붙으면 모아 둔 값을 넣음(숫자로 변환)', JSON.stringify(a0) === JSON.stringify([{ vip_level: 3 }]), JSON.stringify(a0) + ' ' + modErr);
       const cp0 = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
       check('S15 모아 둔 값이 구성 센터 SDK 에 실제로 들어감', cp0.includes('"vip_level":3'), cp0);
-      const r1 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'channel', value: 'web' }], removeClientParams: 'vip_level, old_key', instanceNameOther: 'ta' });
+      const r1 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'channel', value: 'web' }, { name: 'vip_level', value: '' }, { name: 'old_key', value: undefined }], instanceNameOther: 'ta' });
       const a1 = await lastArgs(page, 'TDStrategy.addClientParams');
       const rm = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'TDStrategy.removeClientParam').map((c) => c[1][0]));
-      check('S15 모듈 뒤: 바로 넣고 지움', r1 === 'success' && JSON.stringify(a1) === JSON.stringify([{ channel: 'web' }]) && JSON.stringify(rm) === '["vip_level","old_key"]', `${r1} ${JSON.stringify(a1)} ${JSON.stringify(rm)}`);
+      check('S15 모듈 뒤: 바로 넣고, 값 칸이 빈 행은 지우고, 값이 없는 변수(undefined) 행은 건너뜀', r1 === 'success' && JSON.stringify(a1) === JSON.stringify([{ channel: 'web' }]) && JSON.stringify(rm) === '["vip_level"]', `${r1} ${JSON.stringify(a1)} ${JSON.stringify(rm)}`);
       await page.waitForTimeout(1500);
       const cp = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
       check('S15 구성 센터 SDK 에 실제로 들어감', cp.includes('"channel":"web"') && !cp.includes('vip_level'), cp);
       const r2 = await run(page, { tagType: 'strategyClientParams', instanceNameOther: 'ta' });
-      check('S15 넣을 값·지울 이름이 모두 없으면 실패', r2 === 'failure', r2);
+      check('S15 행이 없으면 실패', r2 === 'failure', r2);
       const r3 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: '', value: '3' }], instanceNameOther: 'ta' });
-      check('S15 이름이 빈 행만 있으면 실패(빈 값을 넣지 않음)', r3 === 'failure', r3);
+      check('S15 이름이 빈 행만 있으면 실패(빈 이름을 넣지 않음)', r3 === 'failure', r3);
+      // 변수가 아직 안 채워진 때 실행돼도 앞 페이지에서 넣어 둔 값을 지우지 않는다
+      await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'keep_me', value: 'a' }], instanceNameOther: 'ta' });
+      const r4 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'keep_me', value: undefined }, { name: 'keep_me2', value: null }], instanceNameOther: 'ta' });
+      const cp4 = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+      check('S15 값이 없는 변수뿐이면 실패하고 저장된 값은 그대로', r4 === 'failure' && cp4.includes('"keep_me":"a"'), `${r4} ${cp4}`);
+      // 같은 이름이 두 줄이면 뒤 줄이 이긴다
+      await page.evaluate(() => { window.__callArgs = []; });
+      await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'dup', value: '' }, { name: 'dup', value: '1' }], instanceNameOther: 'ta' });
+      await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'dup2', value: '1' }, { name: 'dup2', value: '' }], instanceNameOther: 'ta' });
+      const dupCalls = await page.evaluate(() => window.__callArgs.filter((c) => /^TDStrategy\.(add|remove)ClientParam/.test(c[0])).map((c) => c[0].replace('TDStrategy.', '') + ':' + JSON.stringify(c[1][0])));
+      check('S15 같은 이름이 두 줄이면 뒤 줄대로(앞: 지움 뒤: 1 → 넣음, 앞: 1 뒤: 지움 → 지움)', JSON.stringify(dupCalls) === JSON.stringify(['addClientParams:{"dup":1}', 'removeClientParam:"dup2"']), JSON.stringify(dupCalls));
+      const nameCol = findParam(JSON.parse(section('TEMPLATE_PARAMETERS')), 'clientParams').simpleTableColumns.find((c) => c.name === 'name');
+      check('S15 표의 이름 열은 겹치지 않게(isUnique)', nameCol && nameCol.isUnique === true, JSON.stringify(nameCol));
       check('S15 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
       await ctx.close();
     }
@@ -363,7 +382,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const rs = [
         await run(page, { tagType: 'experimentValue', experimentKeys: [{ featureKey: 'btn', valueType: 'string' }], ...sub }),
         await run(page, { tagType: 'experimentExposure', exposureFeatureKey: 'btn', ...sub }),
-        await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', ...sub }),
+        await run(page, { tagType: 'strategyReceipt', trackEventName: 'ops_show', ...sub }),
         await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'a', value: '1' }], ...sub })];
       check('S17 하위 인스턴스로 보내기 + 모듈 태그 4종 → 모두 실패', rs.every((x) => x === 'failure'), JSON.stringify(rs));
       await ctx.close();
