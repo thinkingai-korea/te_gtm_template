@@ -5,6 +5,10 @@
 //   node tests/browser-harness.js template.tpl "<chrome 또는 chrome-headless-shell 실행 파일 경로>"
 //   종료 코드 0 = 모두 통과. 포트 18090 을 쓴다.
 //   S9~S12 는 2026-12-19 새 눈 검토에서 나온 결함(두 번째 init 의 모듈 무시, 파일 실패 때 실험 이벤트 없음, 운영 결과 합쳐짐)의 재현 시험이다.
+//   S13~S19 는 고객 배포 준비(2026-12-19)에서 찾은 것: 운영 도달 이벤트·클라이언트 파라미터 태그, 로그인 뒤 실험 값 다시 받기, 권한.
+//
+// - GTM 처럼 템플릿 권한(WEB_PERMISSIONS)을 검사한다: 권한에 없는 전역·스크립트 주소·데이터 영역 키를 쓰면 오류로 기록한다.
+// - createQueue('dataLayer') 로 보낸 값은 GTM 데이터 모델처럼 합쳐 두고 copyFromDataLayer 가 그것을 읽는다.
 //
 // - 분석 SDK 는 jsdelivr, 모듈 SDK 는 배포한 sdk.apps.thinkingai.io 에서 실제로 받는다.
 // - 수집 서버는 가짜 도메인(receiver.test.invalid)으로 두고 모두 가로챈다 — 실제 수집 서버로 아무것도 나가지 않는다.
@@ -17,9 +21,42 @@ const TPL = process.argv[2];
 const CHROME = process.argv[3];
 const src = fs.readFileSync(TPL, 'utf8');
 const sandbox = src.split(/^___SANDBOXED_JS_FOR_WEB_TEMPLATE___\n/m)[1].split(/^___WEB_PERMISSIONS___\n/m)[0];
+const section = (name) => src.split(new RegExp('^___' + name + '___\\n', 'm'))[1].split(/\n\n\n___/)[0];
+
+// 템플릿 권한 → { globals: {키: 'rwx'}, inject: [주소 패턴], dataLayer: [키 패턴] }
+function readPermissions() {
+  const out = { globals: {}, inject: [], dataLayer: [] };
+  for (const p of JSON.parse(section('WEB_PERMISSIONS'))) {
+    const id = p.instance.key.publicId;
+    const param = (k) => (p.instance.param || []).find((x) => x.key === k);
+    if (id === 'access_globals') {
+      for (const it of param('keys').value.listItem) {
+        const v = it.mapValue;
+        out.globals[v[0].string] = (v[1].boolean ? 'r' : '') + (v[2].boolean ? 'w' : '') + (v[3].boolean ? 'x' : '');
+      }
+    } else if (id === 'inject_script') {
+      out.inject = param('urls').value.listItem.map((x) => x.string);
+    } else if (id === 'read_data_layer') {
+      out.dataLayer = param('keyPatterns').value.listItem.map((x) => x.string);
+    }
+  }
+  return out;
+}
+const PERMS = readPermissions();
 
 const page_html = `<!doctype html><html><head><title>harness</title></head><body><script>
 window.__calls = [];
+window.__callArgs = [];
+window.__permErrors = [];
+window.__model = {};
+const __PERMS = ${JSON.stringify(PERMS)};
+function __deny(what) { window.__permErrors.push(what); console.error('PERMISSION ' + what); throw new Error('permission denied: ' + what); }
+function __need(key, mode) { if (!(__PERMS.globals[key] || '').includes(mode)) __deny('access_globals ' + mode + ' ' + key); }
+function __urlOk(url) { return __PERMS.inject.some((p) => (p.endsWith('*') ? url.startsWith(p.slice(0, -1)) : url === p)); }
+function __dlOk(key) { return __PERMS.dataLayer.some((p) => (p.endsWith('.*') ? key === p.slice(0, -2) || key.startsWith(p.slice(0, -1)) : key === p)); }
+function __isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+// GTM 데이터 모델처럼 객체는 재귀로 합치고, 그 밖의 값(null 포함)은 덮어쓴다
+function __merge(dst, src) { for (const k of Object.keys(src)) { if (__isObj(src[k]) && __isObj(dst[k])) __merge(dst[k], src[k]); else dst[k] = __isObj(src[k]) ? JSON.parse(JSON.stringify(src[k])) : src[k]; } }
 const __storage = {};
 const __scriptCache = {};
 window.__initConfigs = {};
@@ -28,6 +65,7 @@ function __require(name) {
   switch (name) {
     // GTM 과 같게: cacheToken 이 같으면 스크립트를 한 번만 만들고, 뒤 호출은 결과를 기다렸다 같은 콜백을 받는다
     case 'injectScript': return (url, ok, fail, token) => {
+      if (!__urlOk(url)) __deny('inject_script ' + url);
       const c = token ? (__scriptCache[token] = __scriptCache[token] || { state: 'new', waiters: [] }) : { state: 'new', waiters: [] };
       if (c.state === 'loaded') { setTimeout(ok, 0); return; }
       if (c.state === 'failed') { setTimeout(fail, 0); return; }
@@ -40,17 +78,18 @@ function __require(name) {
       s.onerror = () => { c.state = 'failed'; c.waiters.forEach((w) => w[1]()); };
       document.head.appendChild(s);
     };
-    case 'callInWindow': return (p, ...args) => { __calls.push(['call', p]); if (p === 'TDExperiment.init' || p === 'TDStrategy.init') window.__initConfigs[p] = args[0]; const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return fn.apply(obj, args); };
-    case 'copyFromWindow': return (p) => p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window);
-    case 'setInWindow': return (p, v, override) => { const [obj, k] = __resolve(p); if (obj == null) return false; if (override || obj[k] === undefined) { obj[k] = v; return true; } return false; };
+    case 'callInWindow': return (p, ...args) => { __need(p, 'x'); __calls.push(['call', p]); __callArgs.push([p, args]); if (p === 'TDExperiment.init' || p === 'TDStrategy.init') window.__initConfigs[p] = args[0]; const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return fn.apply(obj, args); };
+    case 'copyFromWindow': return (p) => { __need(p, 'r'); return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window); };
+    case 'setInWindow': return (p, v, override) => { __need(p, 'w'); const [obj, k] = __resolve(p); if (obj == null) return false; if (override || obj[k] === undefined) { obj[k] = v; return true; } return false; };
     case 'logToConsole': return (...a) => console.log(...a);
     case 'makeNumber': return (v) => Number(v);
-    case 'templateStorage': return { getItem: (k) => __storage[k], setItem: (k, v) => { __storage[k] = v; } };
+    case 'templateStorage': return { getItem: (k) => __storage[k], setItem: (k, v) => { __storage[k] = v; }, removeItem: (k) => { delete __storage[k]; } };
     case 'getUrl': return () => location.href;
     case 'readTitle': return () => document.title;
     case 'getReferrerUrl': return () => document.referrer;
-    case 'copyFromDataLayer': return () => undefined;
-    case 'createQueue': return (n) => { window[n] = window[n] || []; return (v) => window[n].push(v); };
+    case 'copyFromDataLayer': return (key) => { if (!__dlOk(key)) __deny('read_data_layer ' + key); return key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window.__model); };
+    case 'createQueue': return (n) => { __need(n, 'r'); __need(n, 'w'); window[n] = window[n] || []; return (v) => { window[n].push(v); if (n === 'dataLayer' && __isObj(v)) __merge(window.__model, v); }; };
+    case 'JSON': return { parse: (t) => JSON.parse(t), stringify: (v) => JSON.stringify(v) };
     default: throw new Error('mock missing: ' + name);
   }
 }
@@ -58,7 +97,7 @@ window.__SANDBOX = ${JSON.stringify(sandbox)};
 window.runTag = (data) => new Promise((resolve) => {
   data.gtmOnSuccess = () => resolve('success');
   data.gtmOnFailure = () => resolve('failure');
-  new Function('require', 'data', window.__SANDBOX)(__require, data);
+  try { new Function('require', 'data', window.__SANDBOX)(__require, data); } catch (e) { resolve('error: ' + e.message); }
 });
 </script></body></html>`;
 
@@ -101,6 +140,13 @@ async function newPage(browser, opts = {}) {
 const waitEvent = (page, ev, ms = 15000) => page.waitForFunction((e) => (window.dataLayer || []).some((x) => x && x.event === e), ev, { timeout: ms }).then(() => true, () => false);
 const injects = (page) => page.evaluate(() => window.__calls.filter((c) => c[0] === 'inject').map((c) => c[1]));
 const events = (page) => page.evaluate(() => (window.dataLayer || []).map((x) => x && x.event));
+const permErrors = (page) => page.evaluate(() => window.__permErrors);
+const run = (page, d) => page.evaluate((x) => window.runTag(x), d);
+// 콜백 안에서 권한 오류가 나면 태그가 끝나지 않는다(GTM 도 같다) — 시간 제한으로 본다
+const runWithin = (page, d, ms = 5000) => Promise.race([run(page, d), new Promise((r) => setTimeout(() => r('timeout'), ms))]);
+const callCount = (page, path) => page.evaluate((p) => window.__calls.filter((c) => c[0] === 'call' && c[1] === p).length, path);
+const lastArgs = (page, path) => page.evaluate((p) => { const a = window.__callArgs.filter((c) => c[0] === p).pop(); return a ? JSON.parse(JSON.stringify(a[1])) : null; }, path);
+const findParam = (list, name) => { for (const p of list) { if (p.name === name) return p; if (p.subParams) { const f = findParam(p.subParams, name); if (f) return f; } } return null; };
 
 (async () => {
   // S0: 모듈 묶음 표시 조건. GTM 은 숨은 필드 값을 저장하지 않는다 — useSubInstance 값이 없는 옛 태그(하위 인스턴스 옵션 전 템플릿으로 만든 것)에서도
@@ -136,6 +182,7 @@ const events = (page) => page.evaluate(() => (window.dataLayer || []).map((x) =>
       check('S1 실험 모듈 표시 te_experiment_module = true', (await page.evaluate(() => window.te_experiment_module)) === true);
       check('S1 tdanalytics2024 === thinkingdata', await page.evaluate(() => window.tdanalytics2024 === window.thinkingdata));
       check('S1 페이지 오류 없음', !logs.some((l) => l.startsWith('PAGEERROR')), logs.filter((l) => l.startsWith('PAGEERROR')).join(' | '));
+      check('S1 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
 
       // S2: 실험 값 읽기 → dataLayer (값이 없으면 형식별 기본값)
       const r2 = await page.evaluate(() => window.runTag({ tagType: 'experimentValue', enableLogging: true, experimentEventName: 'te_experiment_value', experimentKeys: [
@@ -232,6 +279,113 @@ const events = (page) => page.evaluate(() => (window.dataLayer || []).map((x) =>
       check('S12 운영 트리거 → {te_strategy:null} 다음 te_strategy_trigger', JSON.stringify(tail) === JSON.stringify([{ te_strategy: null }, { event: 'te_strategy_trigger', te_strategy: { taskId: 't2', content: { title: 'b' } } }]), JSON.stringify(tail));
       await ctx.close();
     }
+
+    // S13: 새 태그 타입이 설정 화면에 있다
+    {
+      const params = JSON.parse(section('TEMPLATE_PARAMETERS'));
+      const items = params[0].selectItems.map((x) => x.value);
+      const rg = findParam(params, 'strategyReceiptGroup'); const cg = findParam(params, 'strategyClientParamsGroup');
+      check('S13 태그 타입에 운영 도달 이벤트·클라이언트 파라미터', items.includes('strategyReceipt') && items.includes('strategyClientParams'), JSON.stringify(items.slice(-4)));
+      check('S13 두 설정 묶음과 표시 조건', !!rg && !!cg && JSON.stringify(rg.enablingConditions) === JSON.stringify([{ paramName: 'tagType', paramValue: 'strategyReceipt', type: 'EQUALS' }]) && JSON.stringify(cg.enablingConditions) === JSON.stringify([{ paramName: 'tagType', paramValue: 'strategyClientParams', type: 'EQUALS' }]), JSON.stringify([rg && rg.enablingConditions, cg && cg.enablingConditions]));
+    }
+    // S14: 운영 도달 이벤트 — 마지막 운영 결과의 #ops_receipt_properties 를 붙여 보낸다(채널 [도달 퍼널 설정]이 이 속성으로 센다)
+    {
+      const { ctx, page } = await newPage(browser);
+      await run(page, { ...INIT, enableStrategy: true });
+      const r0 = await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', instanceNameOther: 'ta', enableLogging: true });
+      check('S14 운영 결과 전에 실행 → 실패', r0 === 'failure', r0);
+      await page.evaluate(() => window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't1', content: { offer: 'a' }, opsProperties: { '#ops_receipt_properties': { ops_project_id: 1, ops_task_id: 't1' } } }));
+      const r1 = await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', receiptProperties: [{ name: 'slot', value: 'home' }], instanceNameOther: 'ta', enableLogging: true });
+      const a1 = await lastArgs(page, 'ta.track');
+      check('S14 도달 이벤트에 #ops_receipt_properties + 함께 보낼 속성', r1 === 'success' && JSON.stringify(a1) === JSON.stringify(['ops_show', { slot: 'home', '#ops_receipt_properties': { ops_project_id: 1, ops_task_id: 't1' } }]), r1 + ' ' + JSON.stringify(a1));
+      await page.evaluate(() => window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't2', content: {}, opsProperties: { '#ops_receipt_properties': { ops_task_id: 't2' } } }));
+      await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_click', instanceNameOther: 'ta' });
+      const a2 = await lastArgs(page, 'ta.track');
+      check('S14 다음 운영 결과로 바뀌면 그 값(앞 작업 값이 섞이지 않음)', JSON.stringify(a2) === JSON.stringify(['ops_click', { '#ops_receipt_properties': { ops_task_id: 't2' } }]), JSON.stringify(a2));
+      check('S14 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S15: 운영 클라이언트 파라미터 — 모듈이 붙기 전이면 모아 두었다가 붙을 때 넣는다
+    {
+      const { ctx, page } = await newPage(browser);
+      const r0 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'vip_level', value: '3' }], instanceNameOther: 'ta', enableLogging: true });
+      check('S15 모듈 전 실행 → 성공(모아 둠), 아직 호출 안 함', r0 === 'success' && (await callCount(page, 'TDStrategy.addClientParams')) === 0, r0);
+      await run(page, { ...INIT, enableStrategy: true });
+      const a0 = await lastArgs(page, 'TDStrategy.addClientParams');
+      // 모듈 파일을 실제 서버에서 받는다 — 못 받았으면 te_module_error 가 있으니 결과에 함께 적는다
+      const modErr = await page.evaluate(() => JSON.stringify(window.dataLayer.filter((x) => x.event === 'te_module_error')));
+      check('S15 운영 모듈이 붙으면 모아 둔 값을 넣음(숫자로 변환)', JSON.stringify(a0) === JSON.stringify([{ vip_level: 3 }]), JSON.stringify(a0) + ' ' + modErr);
+      const cp0 = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+      check('S15 모아 둔 값이 구성 센터 SDK 에 실제로 들어감', cp0.includes('"vip_level":3'), cp0);
+      const r1 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'channel', value: 'web' }], removeClientParams: 'vip_level, old_key', instanceNameOther: 'ta' });
+      const a1 = await lastArgs(page, 'TDStrategy.addClientParams');
+      const rm = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'TDStrategy.removeClientParam').map((c) => c[1][0]));
+      check('S15 모듈 뒤: 바로 넣고 지움', r1 === 'success' && JSON.stringify(a1) === JSON.stringify([{ channel: 'web' }]) && JSON.stringify(rm) === '["vip_level","old_key"]', `${r1} ${JSON.stringify(a1)} ${JSON.stringify(rm)}`);
+      await page.waitForTimeout(1500);
+      const cp = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+      check('S15 구성 센터 SDK 에 실제로 들어감', cp.includes('"channel":"web"') && !cp.includes('vip_level'), cp);
+      const r2 = await run(page, { tagType: 'strategyClientParams', instanceNameOther: 'ta' });
+      check('S15 넣을 값·지울 이름이 모두 없으면 실패', r2 === 'failure', r2);
+      const r3 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: '', value: '3' }], instanceNameOther: 'ta' });
+      check('S15 이름이 빈 행만 있으면 실패(빈 값을 넣지 않음)', r3 === 'failure', r3);
+      check('S15 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S16: 로그인·로그아웃·게스트 ID 로 신원이 바뀌면 실험 값을 다시 받는다(SDK 는 구성 센터만 다시 받고 실험 값은 다시 읽지 않는다 — 2026-12-19 데모 서버로 확인)
+    {
+      const { ctx, page } = await newPage(browser);
+      await run(page, { ...INIT, enableExperiment: true });
+      const id = { instanceNameOther: 'ta', enableLogging: true };
+      await run(page, { tagType: 'login', accountId: 'u1', ...id });
+      const n1 = await callCount(page, 'TDExperiment.fetch');
+      await run(page, { tagType: 'login', accountId: 'u1', ...id });
+      const n2 = await callCount(page, 'TDExperiment.fetch');
+      await run(page, { tagType: 'logout', ...id });
+      const n3 = await callCount(page, 'TDExperiment.fetch');
+      await run(page, { tagType: 'setDistinctId', distinctId: 'guest_1', ...id });
+      const n4 = await callCount(page, 'TDExperiment.fetch');
+      check('S16 로그인(바뀜) 1 → 같은 계정 다시 0 → 로그아웃 1 → 게스트 ID 1', `${n1},${n2},${n3},${n4}` === '1,1,2,3', `${n1},${n2},${n3},${n4}`);
+      check('S16 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+      const p2 = await newPage(browser);
+      await run(p2.page, { ...INIT });
+      const r = await run(p2.page, { tagType: 'login', accountId: 'u1', ...id });
+      check('S16 실험 모듈이 없으면 다시 받지 않음(예전과 같음)', r === 'success' && (await callCount(p2.page, 'TDExperiment.fetch')) === 0 && (await permErrors(p2.page)).length === 0, r);
+      await p2.ctx.close();
+    }
+    // S17: 운영·실험 태그는 기본 인스턴스에만 — 하위 인스턴스로 보내기를 켜면 실패
+    {
+      const { ctx, page } = await newPage(browser);
+      await run(page, { ...INIT, enableExperiment: true, enableStrategy: true });
+      const sub = { sendToSubInstance: true, instanceNameOther: 'ta' };
+      const rs = [
+        await run(page, { tagType: 'experimentValue', experimentKeys: [{ featureKey: 'btn', valueType: 'string' }], ...sub }),
+        await run(page, { tagType: 'experimentExposure', exposureFeatureKey: 'btn', ...sub }),
+        await run(page, { tagType: 'strategyReceipt', receiptEventName: 'ops_show', ...sub }),
+        await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'a', value: '1' }], ...sub })];
+      check('S17 하위 인스턴스로 보내기 + 모듈 태그 4종 → 모두 실패', rs.every((x) => x === 'failure'), JSON.stringify(rs));
+      await ctx.close();
+    }
+    // S18: 권한 흉내가 실제로 막는지 — 권한에 없는 인스턴스 이름(te)은 GTM 처럼 막힌다
+    {
+      const { ctx, page } = await newPage(browser);
+      const r = await runWithin(page, { ...INIT, instanceName: 'te' });
+      const pe = await permErrors(page);
+      check('S18 인스턴스 이름 te → 권한 오류(ta·thinkingdata 만 열려 있음)', r !== 'success' && pe.some((x) => x.endsWith(' te')), `${r} ${JSON.stringify(pe)}`);
+      await ctx.close();
+      const p2 = await newPage(browser);
+      const r2 = await runWithin(p2.page, { ...INIT, instanceName: 'thinkingdata' });
+      const pe2 = await permErrors(p2.page);
+      check('S18 초기화 태그 이름 thinkingdata → 권한 오류(쓰기는 ta 만)', r2 !== 'success' && pe2.includes('access_globals w thinkingdata'), `${r2} ${JSON.stringify(pe2)}`);
+      await p2.ctx.close();
+    }
+    // S19: 실험 도움말에 로그인 뒤 다시 받기, 운영 도움말에 두 새 태그 안내가 있다
+    {
+      const params = JSON.parse(section('TEMPLATE_PARAMETERS'));
+      const exp = findParam(params, 'enableExperiment').help; const st = findParam(params, 'enableStrategy').help;
+      check('S19 도움말 안내', exp.includes('다시 받') && st.includes('운영 도달 이벤트') && st.includes('운영 클라이언트 파라미터'), '');
+    }
+
   } finally {
     await browser.close();
     server.close();
