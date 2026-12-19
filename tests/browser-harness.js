@@ -164,6 +164,21 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       + (p.radioItems || []).reduce((m, r) => m + (r.subParams ? countParams(r.subParams) : 0), 0), 0);
     const total = countParams(params);
     check('S0 필드 수(묶음 포함) 100개 이하', total <= 100, String(total));
+    // 화면 글자는 AE 콘솔 표기를 따른다: 유저 속성, 게스트 ID(#distinct_id). [유저 ID]는 서버가 만드는 #user_id 라
+    // SDK 로 넣을 수 없으니 태그 문구에 쓰지 않는다(2026-12-20 새 눈 검토: 게스트 ID 태그가 [비로그인 유저 ID]로 바뀐 것)
+    const uiText = [];
+    const walk = (list) => list.forEach((p) => {
+      ['displayName', 'help', 'newRowButtonText'].forEach((k) => p[k] && uiText.push(p[k]));
+      (p.selectItems || []).forEach((s) => uiText.push(s.displayValue));
+      (p.valueValidators || []).forEach((v) => v.errorMessage && uiText.push(v.errorMessage));
+      if (p.subParams) walk(p.subParams);
+    });
+    walk(params);
+    const bad = uiText.filter((t) => /사용자 속성|유저 ID|사용자 ID/.test(t));
+    check('S0 화면 글자에 [사용자 속성]·[유저 ID]·[사용자 ID] 없음', bad.length === 0, bad.join(' / ').slice(0, 200));
+    const dg = findParam(params, 'setDistinctIdGroup');
+    const dText = [dg.displayName, ...dg.subParams.flatMap((p) => [p.displayName, ...(p.valueValidators || []).map((v) => v.errorMessage)])].join(' | ');
+    check('S0 게스트 ID 태그 문구가 모두 [게스트 ID]', dText.split(' | ').every((t) => t.includes('게스트 ID')), dText);
   }
   await new Promise((r) => server.listen(18090, r));
   const browser = await chromium.launch({ executablePath: CHROME });

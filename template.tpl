@@ -1130,7 +1130,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "firstCheckId",
         "displayName": "🔑 최초 확인 ID (선택사항)",
         "simpleValueType": true,
-        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 해당 유저 ID 기준으로 판단"
+        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 입력한 ID 기준으로 판단"
       },
       {
         "type": "SIMPLE_TABLE",
@@ -1283,7 +1283,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "setDistinctIdGroup",
-    "displayName": "🔑 비로그인 유저 ID 설정",
+    "displayName": "🔑 게스트 ID 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1296,13 +1296,13 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "TEXT",
         "name": "distinctId",
-        "displayName": "👥 비로그인 사용자 고유 ID (필수)",
+        "displayName": "👥 게스트 ID (필수)",
         "simpleValueType": true,
         "help": "🔍 로그인하지 않은 사용자를 식별하기 위한 고유 ID입니다. \u003cbr\u003e💡 예시: guest_12345, temp_user_abc, {{anonymous_id}} \u003cbr\u003e⚠️ 주의: 로그인 후에는 login 이벤트로 계정 ID를 설정하세요 \u003cbr\u003e🔄 사용 사례: 일시적 비로그인 상태 사용자 추적",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ 비로그인 유저 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
+            "errorMessage": "❌ 게스트 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
           }
         ]
       }
