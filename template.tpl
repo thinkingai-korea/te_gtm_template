@@ -13,13 +13,13 @@ ___INFO___
   "id": "cvt_temp_public_id",
   "version": 1,
   "securityGroups": [],
-  "displayName": "Thinking Engine",
+  "displayName": "Agentic Engine 웹 SDK",
   "brand": {
     "id": "brand_dummy",
     "displayName": "",
     "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZEAAAGRCAYAAACkIY5XAAARm0lEQVR4nOzdP2xUV77A8ZMnOq9kV1DCc2pib0kaU4CUV+2k3kh4K1aiiF8ipSSw3UZi1ylWSqoYKVtnUm1BpDVNKJ+BGj8ooTISrnk67zLCAf+Z+fneOefOfD6SZYKYu79NzHzn3L9n0ievN1NKqwkAJrN15k1A1kpPAkDvbP9H6QkA6C8RASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIExEAwkQEgDARASBMRAAIO1N6AOq1tJDS1pcpLf1uvD+/9yql9Tsp7e13PRlQCxHhUDkg29+ktLI82evya1ZvdDUVUBu7szjU6oeTBySLvAboLxEBIExEAAgTEQDCRASAMBEBIExEAAgTEQDCRASAMBEBIExEAAgTEQ61/Silu79M/rrIa4D+cgNGjrR+J6WdJ5PdxXdz2PVUQE1EhGOJAnAcu7MACLMSoTqryykNPm5ve8NfU9rZbW97wFsiQlW2vkzp2pV2t/n1H1P6dpjSxvftbhewO4uK5BVI2wEZ+XyQ0oVz3Wwb5pmIUI1xzwKLEhFon4gAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAEOZ5Ij20tNA8dyN619udJ56tAbRDRHpo+5uUVpbjr1+72ARo/U6bUwHzyO6sHjpNQEa6evgTMF+sROAIq8vNim30/cK53z7YKv/+4sLx27j/+Lf/vP2o+b73qnnu++g79JWIMDcuf/T2TfygHIPVD99+z6E4f7ad/821i8f/88izFyk9fd7Ml7/vPBEX+kFEqEZ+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4Yyq+SIi9M6S50oU9XL/7e6o0SqD+SUi9M7KcukJ5tP9x81BcPew4iARoVccDynj0784EM7hXGxIr4jI9D17ISAcTUTolcsflZ5g/jjmwXFEhF5xUH363GaG44gIvbL6YekJgINEhF5ZdWbW1O08KT0BNRMReuPCuZQW7c6aOjdE5DgiQm9YhUB9RITecDwE6iMi9IbTe6E+IkJvrF0sPQHwLhGhF6xCoE4iQi+ISDluNcNxRIReEJFyRITjiAjVW1pwPKQkp1ZzHBGheoOPS08w35xazXFEhOoNLpWeYL6dP2uXFkcTEaq2tJDSH0SkOMekOIqIULX1q6UnIFkNcgwRoWobn5aegCyvBj3LhcOICNXKq5DzZ0tPwYigcxgRoVobg9ITcJBdixxGRKjWiusTqpJXhcLOu0SEaj17UXoC3uWaHd4lIlRrcFtIarP3qvQE1EZEqNbObkoXrqX0+xspfTtM6eFu6Ynm291fUlq/U3oKanOm9ABwkhyTje+bX18411yzsH7VMZOu5WhvP3r75VnrHOaD9Mnr7ZTSWulBYFJLC80++ssfNV9OBz4d0SDgtogwM1aXm5isfigqJ3m534Ri5004dp6IBiG37c5iZuQ3xJ0Dx00unGvCMopK/vXiHF51/exFE4n///fz5vvT56WnYlaICDMrv1Hmr+GDt7+Xw5K/clRGv56VZ5U8fBOHUSTyV15lQJdEhLly1Jvr0kKzYnn3e1ZDZF7uv11ljXY9vfsdShARSM2b8CgsB1cuBx0MSzqwqnnXUb9/0FFv/Ad/f+/Vb3fPQY1EBMZ0MDRAw8WGAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJAmIgAECYiAISJCABhIgJA2JmU0lZKabv0IAD0zvb/BQAA//9ANZDrpzIJMAAAAABJRU5ErkJggg\u003d\u003d"
   },
-  "description": "웹 페이지에서 JavaScript SDK를 배포하고, JavaScript API를 활용하기 위한 템플릿입니다.",
+  "description": "Agentic Engine(AE) 웹 SDK를 사이트 코드 수정 없이 GTM으로 설치합니다. 태그 타입을 골라 초기화, 이벤트 전송, 유저 속성 설정, 운영 모듈 트리거, A/B 실험 값 읽기를 템플릿 하나로 씁니다.",
   "containerContexts": [
     "WEB"
   ]
@@ -48,7 +48,7 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "autoTrackSinglePage",
-        "displayValue": "📄 단일 페이지 조회 갱신 (autoTrackSinglePage)"
+        "displayValue": "📄 단일 페이지 조회 보내기 (ta_pageview, quick)"
       },
       {
         "value": "trackLink",
@@ -84,35 +84,35 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "userSet",
-        "displayValue": "⚙️ 사용자 속성 설정 (userSet)"
+        "displayValue": "⚙️ 유저 속성 설정 (userSet)"
       },
       {
         "value": "userSetOnce",
-        "displayValue": "⚙️ 사용자 속성 일회 설정 (userSetOnce)"
+        "displayValue": "⚙️ 유저 속성 일회 설정 (userSetOnce)"
       },
       {
         "value": "userAdd",
-        "displayValue": "⚙️ 사용자 속성 증가 (userAdd)"
+        "displayValue": "⚙️ 유저 속성 증가 (userAdd)"
       },
       {
         "value": "userUnset",
-        "displayValue": "⚙️ 사용자 속성 값 삭제 (userUnset)"
+        "displayValue": "⚙️ 유저 속성 값 삭제 (userUnset)"
       },
       {
         "value": "userDel",
-        "displayValue": "⚙️ 사용자 속성 삭제 (userDel)"
+        "displayValue": "⚙️ 유저 속성 여러 개 값 삭제 (userUnset)"
       },
       {
         "value": "userDelete",
-        "displayValue": "⚙️ 모든 사용자 속성 삭제 (userDelete)"
+        "displayValue": "⚙️ 모든 유저 속성 삭제 (userDelete)"
       },
       {
         "value": "userAppend",
-        "displayValue": "⚙️ 사용자 속성 배열에 값 추가 (userAppend)"
+        "displayValue": "⚙️ 유저 속성 배열에 값 추가 (userAppend)"
       },
       {
         "value": "userUniqAppend",
-        "displayValue": "⚙️ 사용자 속성 배열에 중복없이 값 추가 (userUniqAppend)"
+        "displayValue": "⚙️ 유저 속성 배열에 중복없이 값 추가 (userUniqAppend)"
       },
       {
         "value": "setSuperProperties",
@@ -120,7 +120,7 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "unsetSuperProperties",
-        "displayValue": "🌍 공통 속성 해제 (unsetSuperProperties)"
+        "displayValue": "🌍 공통 속성 해제 (unsetSuperProperty)"
       },
       {
         "value": "clearSuperProperties",
@@ -129,6 +129,22 @@ ___TEMPLATE_PARAMETERS___
       {
         "value": "setPageProperty",
         "displayValue": "🌍 페이지 공통 속성 설정 (setPageProperty)"
+      },
+      {
+        "value": "experimentValue",
+        "displayValue": "🧪 실험 값 읽기 → dataLayer (TDExperiment)"
+      },
+      {
+        "value": "experimentExposure",
+        "displayValue": "🧪 실험 노출 이벤트 (TDExperiment.exposure)"
+      },
+      {
+        "value": "strategyReceipt",
+        "displayValue": "📣 운영 도달 이벤트 (실제 도달·푸시 클릭)"
+      },
+      {
+        "value": "strategyClientParams",
+        "displayValue": "📣 운영 클라이언트 파라미터 (TDStrategy.addClientParams)"
       }
     ],
     "simpleValueType": true,
@@ -153,11 +169,11 @@ ___TEMPLATE_PARAMETERS___
         "name": "appId",
         "displayName": "📋 App ID (필수)",
         "simpleValueType": true,
-        "help": "💡 Thinking Engine 프로젝트 관리에서 확인할 수 있는 프로젝트 고유 ID입니다. \u003cbr\u003e📍 위치: 오른쪽 상단에 톱니바퀴 아이콘 -\u003e 프로젝트 관리 -\u003e 구성",
+        "help": "💡 프로젝트의 APP_ID 입니다. 숫자로 된 프로젝트 ID 와는 다릅니다. \u003cbr\u003e📍 위치: 오른쪽 위 설정(톱니바퀴) -\u003e 프로젝트 관리 -\u003e 연동 설정",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ App ID는 필수 입력 항목입니다. Thinking Engine 대시보드에서 확인하세요."
+            "errorMessage": "❌ App ID는 필수 입력 항목입니다. 프로젝트 관리 -\u003e 연동 설정에서 확인하세요."
           },
           {
             "type": "REGEX",
@@ -173,7 +189,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "serverUrl",
         "displayName": "🌐 데이터 수집 서버 URL (필수)",
         "simpleValueType": true,
-        "help": "📡 이벤트 데이터를 전송할 서버 엔드포인트입니다. \u003cbr\u003e⚠️ 기본값을 변경하지 않는 것을 권장합니다.",
+        "help": "📡 이벤트를 보낼 수집 서버 주소입니다. \u003cbr\u003e📍 위치: 오른쪽 위 설정(톱니바퀴) -\u003e 프로젝트 관리 -\u003e 연동 설정 -\u003e 데이터 수집 주소(공용 네트워크 주소) \u003cbr\u003e⚠️ 기본값은 수집 서버 한 곳의 주소입니다. 프로젝트의 주소가 다르면 꼭 바꿔 주세요. 끝의 /sync_js 는 붙여도 되고 빼도 됩니다.",
         "defaultValue": "https://te-receiver-naver.thinkingdata.kr/sync_js",
         "valueValidators": [
           {
@@ -211,7 +227,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "instanceName",
         "displayName": "🏷️ SDK 인스턴스 이름",
         "simpleValueType": true,
-        "help": "📝 JavaScript에서 SDK에 접근할 때 사용할 전역 변수명입니다. \u003cbr\u003e💡 예시: \u0027ta\u0027로 설정하면 ta.track() 형태로 사용 가능",
+        "help": "📝 JavaScript에서 SDK에 접근할 때 사용할 전역 변수명입니다. \u003cbr\u003e💡 예시: \u0027ta\u0027로 설정하면 ta.track() 형태로 사용 가능\u003cbr\u003e⚠️ 템플릿 권한상 초기화 태그의 이름은 ta 만 됩니다. 다른 이름은 권한 오류로 태그가 끝나지 않으니 ta 를 그대로 쓰세요.",
         "defaultValue": "ta",
         "valueValidators": [
           {
@@ -222,6 +238,14 @@ ___TEMPLATE_PARAMETERS___
             "errorMessage": "❌ 올바른 JavaScript 변수명이 아닙니다. 영문자로 시작하고 영문자, 숫자, 언더스코어만 사용 가능합니다."
           }
         ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "useSubInstance",
+        "checkboxText": "🧩 페이지에 이미 있는 SDK에 하위 인스턴스로 붙이기",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "페이지가 이미 자체 SDK(window.thinkingdata)를 초기화해 다른 프로젝트로 보내고 있을 때 켭니다. SDK를 다시 불러오지 않고 initInstance로 이 App ID 전용 하위 인스턴스(thinkingdata.gtmSub)를 만듭니다. 페이지의 계정 ID·공통 속성은 이어받지 않고 자동 수집은 끕니다. 페이지 SDK가 초기화된 뒤에 실행돼야 하므로, 이 태그를 이벤트 태그의 '태그 순서 → 설정 태그'로 지정하는 것을 권장합니다."
       },
       {
         "type": "GROUP",
@@ -492,6 +516,67 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "type": "GROUP",
+        "name": "modulesGroup",
+        "displayName": "🧩 운영·실험 모듈 (AE)",
+        "groupStyle": "ZIPPY_CLOSED",
+        "enablingConditions": [
+          {
+            "paramName": "useSubInstance",
+            "paramValue": true,
+            "type": "NOT_EQUALS"
+          }
+        ],
+        "subParams": [
+          {
+            "type": "CHECKBOX",
+            "name": "enableExperiment",
+            "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다.\u003cbr\u003e🔄 로그인 · 로그아웃 · 게스트 ID 설정 태그로 사용자가 바뀌면 값을 다시 받습니다. 다시 받은 뒤에는 이벤트가 따로 오지 않으므로, 바뀐 값은 그 뒤에 실행하는 [실험 값 읽기] 태그나 다음 페이지부터 씁니다."
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "experimentAutoExposure",
+            "checkboxText": "값을 읽을 때 노출 이벤트 자동 전송 (automaticExposureTracking)",
+            "simpleValueType": true,
+            "defaultValue": true,
+            "help": "켜 두면 [실험 값 읽기] 태그가 값을 읽을 때 노출 이벤트가 자동으로 수집됩니다(SDK 기본값). 그 태그는 실험을 실제로 보여 주는 페이지에서만 실행되게 트리거 조건을 거세요.\u003cbr\u003e💡 실험 화면을 실제로 보여 준 때를 따로 기록하려면 끄고 [실험 노출 이벤트] 태그를 실행하세요.",
+            "enablingConditions": [
+              {
+                "paramName": "enableExperiment",
+                "paramValue": true,
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "enableStrategy",
+            "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 채널의 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "strategyDebugMode",
+            "checkboxText": "🧪 운영 테스트 발송 받기 (debug 모드)",
+            "simpleValueType": true,
+            "defaultValue": false,
+            "help": "운영 모듈에서 만든 테스트 발송을 받습니다(테스트 디바이스 등록 필요).\u003cbr\u003e⚠️ 실제 사이트에 게시할 때는 끄세요.",
+            "enablingConditions": [
+              {
+                "paramName": "enableStrategy",
+                "paramValue": true,
+                "type": "EQUALS"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "GROUP",
         "name": "debugGroup",
         "displayName": "🔍 디버그 설정",
         "groupStyle": "ZIPPY_CLOSED",
@@ -521,7 +606,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "instanceNameOther",
     "displayName": "🏷️ SDK 인스턴스 이름 (중요)",
     "simpleValueType": true,
-    "help": "⚠️ 반드시 초기화 태그에서 설정한 인스턴스 이름과 동일해야 합니다! \u003cbr\u003e💡 예시: 초기화에서 \u0027ta\u0027로 설정했다면 여기도 \u0027ta\u0027로 입력",
+    "help": "⚠️ 반드시 초기화 태그에서 설정한 인스턴스 이름과 동일해야 합니다! \u003cbr\u003e💡 예시: 초기화에서 \u0027ta\u0027로 설정했다면 여기도 \u0027ta\u0027로 입력\u003cbr\u003e⚠️ 템플릿 권한에는 ta 와 thinkingdata 만 열려 있습니다(초기화 태그는 ta).",
     "defaultValue": "ta",
     "enablingConditions": [
       {
@@ -541,14 +626,34 @@ ___TEMPLATE_PARAMETERS___
     ]
   },
   {
+    "type": "CHECKBOX",
+    "name": "sendToSubInstance",
+    "checkboxText": "🧩 하위 인스턴스로 보내기 (thinkingdata.gtmSub)",
+    "simpleValueType": true,
+    "defaultValue": false,
+    "help": "초기화 태그에서 '하위 인스턴스로 붙이기'를 켰을 때 사용합니다. 켜면 위 인스턴스 이름은 무시하고 하위 인스턴스로만 보냅니다. 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않고 실패 처리합니다.",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "init",
+        "type": "NOT_EQUALS"
+      }
+    ]
+  },
+  {
     "type": "GROUP",
     "name": "trackGroup",
-    "displayName": "📊 기본 이벤트 전송 설정",
+    "displayName": "📊 이벤트 전송 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
         "paramName": "tagType",
         "paramValue": "track",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "tagType",
+        "paramValue": "strategyReceipt",
         "type": "EQUALS"
       }
     ],
@@ -558,7 +663,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "trackEventName",
         "displayName": "🏷️ 이벤트 이름 (필수)",
         "simpleValueType": true,
-        "help": "📝 사용자 행동을 나타내는 이벤트 이름입니다. \u003cbr\u003e💡 예시: button_click, page_view, purchase_complete \u003cbr\u003e⚙️ 규칙: 영문자로 시작, 숫자/영문자/언더스코어(_)만 사용, 최대 50자",
+        "help": "📝 사용자 행동을 나타내는 이벤트 이름입니다. \u003cbr\u003e💡 예시: button_click, page_view, purchase_complete \u003cbr\u003e⚙️ 규칙: 영문자로 시작, 숫자/영문자/언더스코어(_)만 사용, 최대 50자\u003cbr\u003e📣 [운영 도달 이벤트] 태그에서는 [운영 설정 → 채널 설정 → 클라이언트 채널]의 [도달 퍼널 설정]에서 단계(실제 도달 · 푸시 클릭)에 연결한 이벤트 이름을 넣습니다. 마지막 te_strategy_trigger 결과의 #ops_receipt_properties 를 붙여 보내며, 이 속성이 있어야 작업 데이터에 도달 · 클릭이 집계됩니다. 팝업을 띄운 때와 버튼을 누른 때에 각각 실행하고, te_strategy_trigger 보다 먼저 실행하면 실패합니다.",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
@@ -602,7 +707,7 @@ ___TEMPLATE_PARAMETERS___
             "valueHint": "{{product_id}}, premium, electronics 등"
           }
         ],
-        "help": "📊 이벤트와 함께 전송할 추가 정보들입니다. \u003cbr\u003e💡 GTM 변수 사용 가능: {{variable_name}} 형태로 입력",
+        "help": "📊 이벤트와 함께 전송할 추가 정보들입니다. \u003cbr\u003e💡 GTM 변수 사용 가능: {{variable_name}} 형태로 입력\u003cbr\u003e📣 [운영 도달 이벤트] 태그에서는 #ops_receipt_properties 를 템플릿이 붙이므로 여기에 넣지 않습니다.",
         "newRowButtonText": "➕ 속성 추가"
       }
     ]
@@ -755,7 +860,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userSetGroup",
-    "displayName": "⚙️ 사용자 속성 설정",
+    "displayName": "⚙️ 유저 속성 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -773,7 +878,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SIMPLE_TABLE",
         "name": "setUserProperties",
-        "displayName": "👤 사용자 속성 목록 (필수)",
+        "displayName": "👤 유저 속성 목록 (필수)",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -792,11 +897,11 @@ ___TEMPLATE_PARAMETERS___
           }
         ],
         "help": "👥 로그인한 사용자에게 설정할 속성들입니다. \u003cbr\u003e💡 userSet: 매번 값을 덮어씌웁니다 / userSetOnce: 최초 1회만 설정됩니다 \u003cbr\u003e🔍 예시: 나이, 회원등급, 거주지역 등 사용자 특성 정보",
-        "newRowButtonText": "➕ 사용자 속성 추가",
+        "newRowButtonText": "➕ 유저 속성 추가",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ 최소 하나의 사용자 속성을 추가해주세요."
+            "errorMessage": "❌ 최소 하나의 유저 속성을 추가해주세요."
           }
         ]
       }
@@ -805,7 +910,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userAddGroup",
-    "displayName": "📈 사용자 속성 숫자 증가",
+    "displayName": "📈 유저 속성 숫자 증가",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -842,7 +947,7 @@ ___TEMPLATE_PARAMETERS___
             ]
           }
         ],
-        "help": "🧮 기존 숫자 값에 지정된 숫자를 더합니다. \u003cbr\u003e💡 예시: 로그인 횟수 +1, 적립금 +100포인트 \u003cbr\u003e⚠️ 주의: 사용자 속성이 숫자 타입이어야 합니다",
+        "help": "🧮 기존 숫자 값에 지정된 숫자를 더합니다. \u003cbr\u003e💡 예시: 로그인 횟수 +1, 적립금 +100포인트 \u003cbr\u003e⚠️ 주의: 유저 속성이 숫자 타입이어야 합니다",
         "newRowButtonText": "➕ 증가 속성 추가",
         "valueValidators": [
           {
@@ -856,7 +961,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userDelGroup",
-    "displayName": "사용자 속성 삭제",
+    "displayName": "유저 속성 삭제",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -871,7 +976,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "deleteProperties",
         "displayName": "📝 삭제할 속성 목록 (필수)",
         "simpleValueType": true,
-        "help": "⚠️ 영구적으로 삭제할 사용자 속성들을 쉼표(,)로 구분하여 입력하세요. \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e📊 사용 사례: 임시 데이터, 더 이상 사용하지 않는 속성 정리",
+        "help": "값을 지울 유저 속성들을 쉼표(,)로 구분하여 입력하세요. 속성마다 userUnset 을 보내 값을 비웁니다(NULL). \u003cbr\u003e💡 예시: temp_data,old_preference,cached_info \u003cbr\u003e⚠️ 유저 자체를 지우려면 [모든 유저 속성 삭제] 태그를 쓰세요.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -1025,7 +1130,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "firstCheckId",
         "displayName": "🔑 최초 확인 ID (선택사항)",
         "simpleValueType": true,
-        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 해당 사용자 ID 기준으로 판단"
+        "help": "👤 최초 이벤트 발생 여부를 판단할 기준 ID입니다. \u003cbr\u003e💡 미입력 시: 디바이스 ID 기준으로 판단 \u003cbr\u003e📝 입력 시: 입력한 ID 기준으로 판단"
       },
       {
         "type": "SIMPLE_TABLE",
@@ -1178,7 +1283,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "setDistinctIdGroup",
-    "displayName": "🔑 비로그인 사용자 ID 설정",
+    "displayName": "🔑 게스트 ID 설정",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1191,13 +1296,13 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "TEXT",
         "name": "distinctId",
-        "displayName": "👥 비로그인 사용자 고유 ID (필수)",
+        "displayName": "👥 게스트 ID (필수)",
         "simpleValueType": true,
         "help": "🔍 로그인하지 않은 사용자를 식별하기 위한 고유 ID입니다. \u003cbr\u003e💡 예시: guest_12345, temp_user_abc, {{anonymous_id}} \u003cbr\u003e⚠️ 주의: 로그인 후에는 login 이벤트로 계정 ID를 설정하세요 \u003cbr\u003e🔄 사용 사례: 일시적 비로그인 상태 사용자 추적",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ 비로그인 사용자 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
+            "errorMessage": "❌ 게스트 ID를 입력해주세요. 예: guest_12345, {{anonymous_id}}"
           }
         ]
       }
@@ -1206,7 +1311,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userUnsetGroup",
-    "displayName": "사용자 속성 값 삭제",
+    "displayName": "유저 속성 값 삭제",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1233,7 +1338,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "userAppendGroup",
-    "displayName": "사용자 속성 배열에 값 추가",
+    "displayName": "유저 속성 배열에 값 추가",
     "groupStyle": "ZIPPY_OPEN",
     "enablingConditions": [
       {
@@ -1251,7 +1356,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SIMPLE_TABLE",
         "name": "appendUserProperties",
-        "displayName": "사용자 속성",
+        "displayName": "유저 속성",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -1335,8 +1440,148 @@ ___TEMPLATE_PARAMETERS___
         "simpleValueType": true,
         "help": "🔍 개발 환경에서 태그 실행 상태를 확인할 때 사용하세요. \u003cbr\u003e⚠️ 운영 환경에서는 비활성화하는 것을 권장합니다. \u003cbr\u003e📝 브라우저 개발자 도구 콘솔에서 확인 가능",
         "defaultValue": false
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "keepRawValues",
+        "checkboxText": "🔢 속성 값을 바꾸지 않고 그대로 보내기",
+        "simpleValueType": true,
+        "help": "켜면 속성 표의 값을 숫자·true/false 로 바꾸지 않고 변수 값의 타입 그대로 보냅니다. \u003cbr\u003e💡 데이터 영역 변수처럼 타입이 정해진 값을 넘길 때 켭니다(예: 숫자로만 된 SKU 를 글자로 유지). \u003cbr\u003e⚠️ 켜면 표에 직접 입력한 값은 모두 글자로 갑니다.",
+        "defaultValue": false
       }
     ]
+  },
+  {
+    "type": "GROUP",
+    "name": "experimentValueGroup",
+    "displayName": "🧪 실험 값 읽기 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "experimentValue",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "experimentKeys",
+        "displayName": "🔑 읽을 피처",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "피처 키",
+            "name": "featureKey",
+            "type": "TEXT",
+            "isUnique": true,
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "button_color"
+          },
+          {
+            "defaultValue": "string",
+            "displayName": "값 형식",
+            "name": "valueType",
+            "type": "SELECT",
+            "selectItems": [
+              {
+                "value": "string",
+                "displayValue": "글자 (getValueAsString)"
+              },
+              {
+                "value": "number",
+                "displayValue": "숫자 (getValueAsNumber)"
+              },
+              {
+                "value": "boolean",
+                "displayValue": "true/false (getValueAsBoolean)"
+              },
+              {
+                "value": "json",
+                "displayValue": "JSON (getValueAsJson)"
+              }
+            ]
+          }
+        ],
+        "help": "실험 모듈의 피처 키와 값 형식입니다. 받지 못한 키는 형식별 기본값(빈 글자, 0, false, {})으로 나옵니다. 값 형식은 실험 모듈에 만든 피처의 형식과 같게 고르세요. 다르면 기본값이 나올 수 있습니다(예: 숫자 피처를 글자로 읽으면 빈 글자).\u003cbr\u003e💡 노출 자동 전송이 켜져 있으면 표의 피처를 모두 읽으면서 노출이 기록됩니다. 한 태그에는 같은 화면에 보이는 피처만 넣으세요.\u003cbr\u003e⚠️ 초기화 태그에서 [A/B 실험 모듈 켜기]를 켜고, 이 태그는 te_experiment_ready 맞춤 이벤트 트리거로 실행하세요.",
+        "newRowButtonText": "➕ 피처 추가"
+      },
+      {
+        "type": "TEXT",
+        "name": "experimentEventName",
+        "displayName": "📨 dataLayer 이벤트 이름",
+        "simpleValueType": true,
+        "defaultValue": "te_experiment_value",
+        "help": "값을 { event: 이 이름, te_experiment: { 피처 키: 값 } } 으로 dataLayer 에 보냅니다.\u003cbr\u003e💡 데이터 영역 변수 te_experiment.피처키 로 값을 읽습니다.",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "experimentExposureGroup",
+    "displayName": "🧪 실험 노출 이벤트 설정",
+    "groupStyle": "ZIPPY_OPEN",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "experimentExposure",
+        "type": "EQUALS"
+      }
+    ],
+    "subParams": [
+      {
+        "type": "TEXT",
+        "name": "exposureFeatureKey",
+        "displayName": "🔑 피처 키",
+        "simpleValueType": true,
+        "help": "실험 화면을 실제로 보여 준 때 실행합니다. 초기화 태그의 [노출 이벤트 자동 전송]을 끈 경우에 씁니다.",
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "SIMPLE_TABLE",
+    "name": "clientParams",
+    "displayName": "🎛️ 운영 클라이언트 파라미터",
+    "simpleTableColumns": [
+      {
+        "defaultValue": "",
+        "displayName": "이름",
+        "name": "name",
+        "type": "TEXT",
+        "isUnique": true,
+        "valueHint": "vip_level"
+      },
+      {
+        "defaultValue": "",
+        "displayName": "값 (비우면 지움)",
+        "name": "value",
+        "type": "TEXT",
+        "valueHint": "3"
+      }
+    ],
+    "help": "클라이언트 트리거 작업의 [클라이언트 조건]에서 쓰는 값입니다(TDStrategy.addClientParams). 클라이언트 채널의 [전송 ID]로도 고를 수 있습니다. 여러 번 넣으면 합쳐지고, SDK 가 브라우저 저장소에 두므로 지울 때까지 다음 페이지에서도 그대로 쓰입니다.\u003cbr\u003e🗑️ 값 칸을 비우면 그 파라미터를 지웁니다(TDStrategy.removeClientParam). 값에 넣은 변수가 아직 값이 없으면(undefined) 그 줄은 건너뛰고, 저장된 값을 그대로 둡니다.\u003cbr\u003e⚠️ 이름과 값 형식은 [운영 설정 → 클라이언트 파라미터]에 등록한 것과 같아야 합니다. 숫자처럼 보이는 값을 글자로 보내려면 전역 설정의 [속성 값을 바꾸지 않고 그대로 보내기]를 켜세요.\u003cbr\u003e💡 운영 모듈이 붙기 전에 실행돼도 값을 모아 두었다가 모듈이 붙을 때 넣습니다(같은 페이지 안).",
+    "enablingConditions": [
+      {
+        "paramName": "tagType",
+        "paramValue": "strategyClientParams",
+        "type": "EQUALS"
+      }
+    ],
+    "newRowButtonText": "➕ 추가"
   }
 ]
 
@@ -1381,6 +1626,8 @@ const getUrl = require('getUrl');
 const readTitle = require('readTitle');
 const getReferrerUrl = require('getReferrerUrl');
 const copyFromDataLayer = require('copyFromDataLayer');
+const createQueue = require('createQueue');
+const JSON = require('JSON');
 
 // =============================================================================
 // 상수 정의
@@ -1388,9 +1635,34 @@ const copyFromDataLayer = require('copyFromDataLayer');
 const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
 const SERVER_URL_DEFAULT = 'https://te-receiver-naver.thinkingdata.kr/sync_js';
 const INSTANCE_NAME_DEFAULT = 'ta';
+const SUB_INSTANCE_NAME = 'gtmSub';
+const SUB_INSTANCE_PATH = 'thinkingdata.' + SUB_INSTANCE_NAME;
+const SUB_INSTANCE_APPID_PATH = SUB_INSTANCE_PATH + '.config.appId';
 const LOG_PREFIX = '[TE All-in-One] ';
 const STORAGE_PREFIX = 'te_';
 const INSTANCES_STORAGE_KEY = STORAGE_PREFIX + 'instances';
+
+// 운영·실험 모듈: 본사 웹 SDK(npm 에 없음)를 회사 서버에서 불러온다. 버전 경로의 파일은 바뀌지 않는다.
+const MODULE_BASE_URL = 'https://sdk.apps.thinkingai.io/web/';
+const REMOTE_CONFIG_URL = MODULE_BASE_URL + 'remoteconfig/1.3.0/tdremoteconfig.umd.min.js';
+const EXPERIMENT_URL = MODULE_BASE_URL + 'experiment/1.0.0/tdexperiment.umd.min.js';
+const STRATEGY_URL = MODULE_BASE_URL + 'strategy/1.3.0/tdstrategy.umd.min.js';
+const MODULES_STORAGE_KEY = STORAGE_PREFIX + 'modules_init';
+const STRATEGY_PENDING_KEY = STORAGE_PREFIX + 'strategy_pending';
+const OPS_RECEIPT_KEY = '#ops_receipt_properties';
+// 운영·실험 모듈 태그 — 모듈은 기본 인스턴스에만 붙는다
+const MODULE_TAG_TYPES = {
+  experimentValue: 'experiment',
+  experimentExposure: 'experiment',
+  strategyReceipt: 'strategy',
+  strategyClientParams: 'strategy'
+};
+const EXPERIMENT_GETTERS = {
+  string: 'getValueAsString',
+  number: 'getValueAsNumber',
+  boolean: 'getValueAsBoolean',
+  json: 'getValueAsJson'
+};
 
 // =============================================================================
 // 헬퍼 함수들
@@ -1428,6 +1700,10 @@ log('Starting execution with tag type: ' + data.tagType);
 
 function normalize(value) {
   if (value === null || value === undefined) {
+    return value;
+  }
+  // 「속성 값을 바꾸지 않고 그대로 보내기」: 변수 값의 타입(글자·숫자·목록)을 그대로 둔다
+  if (data.keepRawValues) {
     return value;
   }
   
@@ -1570,7 +1846,10 @@ function initializeTE() {
   
   if (isInstanceInitialized(instanceName)) {
     log('Instance already initialized: ' + instanceName);
-    success('Instance already initialized');
+    // 모듈은 인스턴스와 따로 확인한다 — 앞 init 태그가 켜지 않은 모듈을 이 태그가 켜면 붙인다
+    initializeModules(function() {
+      success('Instance already initialized');
+    });
     return;
   }
   
@@ -1651,11 +1930,329 @@ function initializeTE() {
         
 
     markInstanceAsInitialized(instanceName);
-    success('Initialization completed successfully');
+    // 모듈까지 불러온 뒤에 끝낸다 — 이 태그를 설정 태그로 둔 실험 태그가 TDExperiment 를 찾을 수 있게.
+    // 모듈이 실패해도 분석 SDK 는 정상이므로 태그는 성공으로 끝낸다(실패는 로그와 te_module_error 로 알린다).
+    initializeModules(function() {
+      success('Initialization completed successfully');
+    });
     
   }, function() {
     fail('Failed to load SDK from: ' + sdkUrl);
   });
+}
+
+/**
+ * 페이지 SDK(window.thinkingdata)에 하위 인스턴스를 붙인다 — SDK를 다시 불러오거나 init 하지 않는다.
+ * 계정 ID·공통 속성은 이어받지 않고 자동 수집은 끈다.
+ * 있는지 확인은 객체 대신 appId 문자열로 한다 — copyFromWindow 는 깊은 복사라 SDK 객체는 제대로 안 넘어올 수 있다.
+ */
+function initializeSubInstance() {
+  const existingAppId = copyFromWindow(SUB_INSTANCE_APPID_PATH);
+  if (existingAppId) {
+    if (existingAppId !== data.appId) {
+      return fail(SUB_INSTANCE_PATH + ' already exists for another App ID: ' + existingAppId);
+    }
+    log('Sub instance already exists: ' + SUB_INSTANCE_PATH);
+    success('Sub instance already exists');
+    return;
+  }
+  if (!copyFromWindow('thinkingdata.config.appId')) {
+    return fail('Page SDK (window.thinkingdata) is not initialized yet. Sub instance needs it.');
+  }
+
+  const config = {
+    appId: data.appId,
+    serverUrl: data.serverUrl || SERVER_URL_DEFAULT,
+    accountId: '',
+    superProperties: {},
+    autoTrack: { pageShow: false, pageHide: false, pageView: false, pageClick: false }
+  };
+  callInWindow('thinkingdata.initInstance', SUB_INSTANCE_NAME, config);
+
+  if (copyFromWindow(SUB_INSTANCE_APPID_PATH) !== data.appId) {
+    return fail('initInstance did not create ' + SUB_INSTANCE_PATH);
+  }
+  log('Sub instance created: ' + SUB_INSTANCE_PATH);
+  success('Sub instance created');
+}
+
+// =============================================================================
+// 운영·실험 모듈 (구성 센터 → 실험 → 운영 순서로 불러온다)
+// =============================================================================
+// 모듈 SDK 는 분석 SDK 를 window.tdanalytics2024 로 찾고, 실험 SDK 는 그 참조를 스크립트가 로드될 때 잡는다.
+// 그래서 분석 SDK init 이 끝난 뒤에만 불러온다. TDApp(tdcore)은 분석 SDK init 을 한 번 더 부르므로 쓰지 않는다.
+
+function loadModuleScript(url, moduleName, dataLayerPush, callback) {
+  injectScript(url, function() {
+    log('Module loaded: ' + moduleName);
+    callback(true);
+  }, function() {
+    log('Error: failed to load module ' + moduleName + ' from ' + url);
+    dataLayerPush({event: 'te_module_error', te_module_error: {module: moduleName, url: url}});
+    callback(false);
+  }, url);
+}
+
+// 실험 값을 기다리는 쪽(요소 숨김 등)이 끝을 알 수 있게, 파일을 못 받은 경우도 te_experiment_error 로 알린다
+function pushExperimentLoadError(dataLayerPush, url) {
+  dataLayerPush({event: 'te_experiment_error', te_experiment_error: {code: 'module_load_failed', message: url}});
+}
+
+function startExperimentModule(enabled, serverUrl, dataLayerPush, next) {
+  if (!enabled) {
+    next();
+    return;
+  }
+  loadModuleScript(EXPERIMENT_URL, 'TDExperiment', dataLayerPush, function(loaded) {
+    if (!loaded) {
+      pushExperimentLoadError(dataLayerPush, EXPERIMENT_URL);
+    } else {
+      callInWindow('TDExperiment.init', {
+        appId: data.appId,
+        serverUrl: serverUrl,
+        automaticExposureTracking: data.experimentAutoExposure !== false,
+        enableLog: !!data.enableSdkLogging,
+        onFetchSuccess: function() {
+          dataLayerPush({event: 'te_experiment_ready'});
+        },
+        onFetchFailure: function(code, message) {
+          dataLayerPush({event: 'te_experiment_error', te_experiment_error: {code: code, message: message}});
+        }
+      });
+      // 실험 태그가 확인하는 표시 — SDK 객체를 copyFromWindow 로 복사해 보는 대신 쓴다
+      setInWindow('te_experiment_module', true, true);
+      log('TDExperiment.init called');
+    }
+    next();
+  });
+}
+
+function startStrategyModule(enabled, serverUrl, dataLayerPush, next) {
+  if (!enabled) {
+    next();
+    return;
+  }
+  loadModuleScript(STRATEGY_URL, 'TDStrategy', dataLayerPush, function(loaded) {
+    if (loaded) {
+      const strategyConfig = {
+        appId: data.appId,
+        serverUrl: serverUrl,
+        enableLog: !!data.enableSdkLogging,
+        triggerListener: function(result) {
+          // GTM 데이터 모델은 객체를 합친다 — 앞 작업의 content 키가 남지 않게 먼저 비운다
+          dataLayerPush({te_strategy: null});
+          dataLayerPush({event: 'te_strategy_trigger', te_strategy: result});
+        }
+      };
+      if (data.strategyDebugMode) {
+        strategyConfig.debugMode = 'debug';
+      }
+      callInWindow('TDStrategy.init', strategyConfig);
+      // [운영 클라이언트 파라미터] 태그가 확인하는 표시
+      setInWindow('te_strategy_module', true, true);
+      log('TDStrategy.init called');
+      applyPendingClientParams();
+    }
+    next();
+  });
+}
+
+// 페이지에서 그 모듈을 처음 붙이는 태그면 true. 모듈마다 따로 세므로 앞 태그가 실험만 켰어도 뒤 태그가 운영을 붙일 수 있다.
+function claimModule(moduleKey) {
+  const storageKey = MODULES_STORAGE_KEY + '_' + moduleKey;
+  if (templateStorage.getItem(storageKey) === 'true') {
+    log('Module already initialized: ' + moduleKey);
+    return false;
+  }
+  templateStorage.setItem(storageKey, 'true');
+  return true;
+}
+
+function initializeModules(done) {
+  const startExperiment = !!data.enableExperiment && claimModule('experiment');
+  const startStrategy = !!data.enableStrategy && claimModule('strategy');
+  if (!startExperiment && !startStrategy) {
+    done();
+    return;
+  }
+
+  const dataLayerPush = createQueue('dataLayer');
+  // 분석 SDK 가 정리한 기본 주소(경로 /sync_js 를 뗀 것). 없으면 입력값 — 모듈 SDK 도 경로를 떼어 쓴다.
+  const serverUrl = copyFromWindow('thinkingdata.config.originalUrl') || data.serverUrl || SERVER_URL_DEFAULT;
+
+  // 구성 센터 파일은 injectScript 의 cacheToken 으로 페이지에서 한 번만 받는다
+  loadModuleScript(REMOTE_CONFIG_URL, 'TDRemoteConfig', dataLayerPush, function(loaded) {
+    if (!loaded) {
+      if (startExperiment) {
+        pushExperimentLoadError(dataLayerPush, REMOTE_CONFIG_URL);
+      }
+      done();
+      return;
+    }
+    startExperimentModule(startExperiment, serverUrl, dataLayerPush, function() {
+      startStrategyModule(startStrategy, serverUrl, dataLayerPush, done);
+    });
+  });
+}
+
+// =============================================================================
+// 실험 태그 (실험 값 읽기 · 노출 이벤트)
+// =============================================================================
+
+function executeExperimentTag() {
+  if (copyFromWindow('te_experiment_module') !== true) {
+    return fail('TDExperiment not found. Turn on the experiment module in the init tag and run the init tag first.');
+  }
+
+  if (data.tagType === 'experimentExposure') {
+    if (!data.exposureFeatureKey) {
+      return fail('Feature key is required for exposure');
+    }
+    callInWindow('TDExperiment.exposure', data.exposureFeatureKey);
+    success('Exposure sent: ' + data.exposureFeatureKey);
+    return;
+  }
+
+  const rows = data.experimentKeys || [];
+  if (rows.length === 0) {
+    return fail('At least one feature key is required');
+  }
+  const values = {};
+  let i = 0;
+  while (i < rows.length) {
+    const row = rows[i];
+    if (row && row.featureKey) {
+      const getter = EXPERIMENT_GETTERS[row.valueType] || EXPERIMENT_GETTERS.string;
+      values[row.featureKey] = callInWindow('TDExperiment.' + getter, row.featureKey);
+    }
+    i++;
+  }
+  const dataLayerPush = createQueue('dataLayer');
+  dataLayerPush({event: data.experimentEventName || 'te_experiment_value', te_experiment: values});
+  success('Experiment values pushed to dataLayer');
+}
+
+// =============================================================================
+// 운영 태그 (도달 이벤트 · 클라이언트 파라미터)
+// =============================================================================
+
+function readPendingClientParams() {
+  const saved = templateStorage.getItem(STRATEGY_PENDING_KEY);
+  return saved ? JSON.parse(saved) : [];
+}
+
+function applyClientParamOps(ops) {
+  let i = 0;
+  while (i < ops.length) {
+    const op = ops[i];
+    if (op.type === 'add') {
+      callInWindow('TDStrategy.addClientParams', op.params);
+    } else {
+      callInWindow('TDStrategy.removeClientParam', op.key);
+    }
+    i++;
+  }
+}
+
+// 운영 모듈이 붙기 전에 실행된 [운영 클라이언트 파라미터] 태그의 값을 모듈이 붙은 뒤 차례대로 넣는다(같은 페이지 안)
+function applyPendingClientParams() {
+  const ops = readPendingClientParams();
+  if (ops.length > 0) {
+    applyClientParamOps(ops);
+    templateStorage.removeItem(STRATEGY_PENDING_KEY);
+    log('Queued client params applied: ' + ops.length);
+  }
+}
+
+function executeStrategyTag() {
+  if (data.tagType === 'strategyClientParams') {
+    // 이름이 있는 행만 쓰고, 같은 이름이면 뒤 줄이 이긴다.
+    // 값 칸이 빈 글자면 그 파라미터를 지운다. 값이 없는 변수(undefined · null)는 건너뛴다.
+    // 변수가 채워지기 전에 실행돼도 앞 페이지에서 넣어 둔 값을 지우지 않게 하려는 것이다
+    const latest = {};
+    const names = [];
+    const rows = data.clientParams || [];
+    let i = 0;
+    while (i < rows.length) {
+      const row = rows[i];
+      if (row && row.name && row.value !== undefined && row.value !== null) {
+        if (!latest[row.name]) {
+          names.push(row.name);
+        }
+        latest[row.name] = row;
+      }
+      i++;
+    }
+    const addRows = [];
+    const removeOps = [];
+    i = 0;
+    while (i < names.length) {
+      const last = latest[names[i]];
+      if (last.value === '') {
+        removeOps.push({type: 'remove', key: last.name});
+      } else {
+        addRows.push(last);
+      }
+      i++;
+    }
+    const ops = addRows.length > 0
+      ? [{type: 'add', params: convertPropertiesToObject(addRows)}].concat(removeOps)
+      : removeOps;
+    if (ops.length === 0) {
+      return fail('No client params to set or remove (names are empty or variables have no value)');
+    }
+    if (copyFromWindow('te_strategy_module') === true) {
+      applyClientParamOps(ops);
+      success('Client params applied');
+    } else {
+      templateStorage.setItem(STRATEGY_PENDING_KEY, JSON.stringify(readPendingClientParams().concat(ops)));
+      success('Client params queued until the engage module is attached');
+    }
+    return;
+  }
+
+  // 운영 도달 이벤트: 마지막 운영 결과의 회신 속성을 붙여야 채널 도달 퍼널(실제 도달 · 푸시 클릭)에 집계된다.
+  // GTM 필드 수 상한(100) 때문에 [기본 이벤트 전송]의 이벤트 이름·속성 필드를 같이 쓴다
+  if (!data.trackEventName) {
+    return fail('Event name is required for engage receipt event');
+  }
+  const opsProperties = copyFromDataLayer('te_strategy.opsProperties');
+  if (!opsProperties || !opsProperties[OPS_RECEIPT_KEY]) {
+    return fail('No engage trigger result in dataLayer (te_strategy). Run this tag after te_strategy_trigger.');
+  }
+  const properties = convertPropertiesToObject(data.trackEventProperties);
+  properties[OPS_RECEIPT_KEY] = opsProperties[OPS_RECEIPT_KEY];
+  callTE2('track', data.trackEventName, properties);
+}
+
+// =============================================================================
+// 로그인 · 로그아웃 · 게스트 ID 뒤 실험 값 다시 받기
+// 구성 센터 SDK 는 사용자가 바뀌면 다시 받지만 실험 SDK 는 그 값을 다시 읽지 않는다(2026-12-19 데모 서버로 확인).
+// 그래서 사용자가 실제로 바뀐 경우에만 TDExperiment.fetch() 를 부른다. 같은 계정으로 매 페이지 로그인하면 부르지 않는다.
+// =============================================================================
+
+function readIdentity(instanceName) {
+  return {
+    account: callInWindow(instanceName + '.getAccountId'),
+    distinct: callInWindow(instanceName + '.getDistinctId')
+  };
+}
+
+function changeIdentity(call) {
+  const watch = !data.sendToSubInstance && copyFromWindow('te_experiment_module') === true;
+  if (!watch) {
+    call();
+    return;
+  }
+  const name = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
+  const instanceName = copyFromWindow(name) ? name : 'thinkingdata';
+  const before = readIdentity(instanceName);
+  call();
+  const after = readIdentity(instanceName);
+  if (before.account !== after.account || before.distinct !== after.distinct) {
+    callInWindow('TDExperiment.fetch');
+    log('User changed, experiment values re-fetched');
+  }
 }
 
 // =============================================================================
@@ -1682,11 +2279,15 @@ function executeEventSending() {
       if (!data.accountId) {
         return fail('Account ID is required for login');
       }
-      callTE1('login', data.accountId);
+      changeIdentity(function() {
+        callTE1('login', data.accountId);
+      });
       break;
       
     case 'logout':
-      callTE0('logout');
+      changeIdentity(function() {
+        callTE0('logout');
+      });
       break;
       
     case 'userSet':
@@ -1730,7 +2331,11 @@ function executeEventSending() {
       }).filter(function(item) {
         return item.length > 0;
       });
-      callTE1('userDel', deleteProps);
+      // SDK 의 userDel 은 유저 자체를 지운다(userDelete 와 같음). 이 태그는 적은 속성의 값만 지운다
+      if (deleteProps.length === 0) {
+        return fail('Delete properties are required for userDel');
+      }
+      callTEEach('userUnset', deleteProps);
       break;
       
     case 'unsetSuperProperties':
@@ -1742,7 +2347,11 @@ function executeEventSending() {
       }).filter(function(item) {
         return item.length > 0;
       });
-      callTE1('unsetSuperProperties', unsetProps);
+      // SDK 함수는 unsetSuperProperty(이름 하나) — 이름마다 부른다
+      if (unsetProps.length === 0) {
+        return fail('Unset properties are required for unsetSuperProperties');
+      }
+      callTEEach('unsetSuperProperty', unsetProps);
       break;
       
     case 'clearSuperProperties':
@@ -1812,7 +2421,9 @@ function executeEventSending() {
       if (!data.distinctId) {
         return fail('Distinct ID is required for setDistinctId');
       }
-      callTE1('setDistinctId', data.distinctId);
+      changeIdentity(function() {
+        callTE1('setDistinctId', data.distinctId);
+      });
       break;
       
     case 'userUnset':
@@ -1874,7 +2485,8 @@ function executeEventSending() {
       break;
 
     case 'autoTrackSinglePage':
-      callTE0('autoTrackSinglePage');
+      // SDK 에 autoTrackSinglePage 함수는 없다. 현재 페이지 정보를 붙여 ta_pageview 를 보내는 SDK 함수는 quick('autoTrack')
+      callTE1('quick', 'autoTrack');
       break;
 
     default:
@@ -1887,6 +2499,12 @@ function executeEventSending() {
 // =============================================================================
 
 function callTE1(method, arg1) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   // window.ta가 없으면 thinkingdata를 직접 사용
@@ -1903,6 +2521,12 @@ function callTE1(method, arg1) {
 }
 
 function callTE2(method, arg1, arg2) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1, arg2);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -1918,6 +2542,12 @@ function callTE2(method, arg1, arg2) {
 }
 
 function callTE3(method, arg1, arg2, arg3) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1, arg2, arg3);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
 
   const actualInstance = copyFromWindow(instanceName);
@@ -1933,6 +2563,12 @@ function callTE3(method, arg1, arg2, arg3) {
 }
 
 function callTE0(method) {
+  if (data.sendToSubInstance) {
+    log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
+    callInWindow(SUB_INSTANCE_PATH + '.' + method);
+    success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -1947,6 +2583,22 @@ function callTE0(method) {
   }
 }
 
+// 같은 SDK 함수를 값마다 한 번씩 부르고 태그는 한 번만 성공으로 끝낸다
+function callTEEach(method, args) {
+  let target = SUB_INSTANCE_PATH;
+  if (!data.sendToSubInstance) {
+    const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
+    target = copyFromWindow(instanceName) ? instanceName : 'thinkingdata';
+  }
+  let i = 0;
+  while (i < args.length) {
+    log('Calling ' + target + '.' + method, args[i]);
+    callInWindow(target + '.' + method, args[i]);
+    i++;
+  }
+  success('Successfully called ' + target + '.' + method + ' x' + args.length);
+}
+
 // =============================================================================
 // 단순화된 인스턴스 확인 (setTimeout 및 callback 제거)
 // =============================================================================
@@ -1956,7 +2608,27 @@ function callTE0(method) {
 // =============================================================================
 
 if (data.tagType === 'init') {
-  initializeTE();
+  if (data.useSubInstance) {
+    initializeSubInstance();
+  } else {
+    initializeTE();
+  }
+} else if (MODULE_TAG_TYPES[data.tagType]) {
+  // 하위 인스턴스에는 모듈이 붙지 않는다 — 다른 프로젝트로 보내지 않게 실패로 알린다
+  if (data.sendToSubInstance) {
+    fail('Engage and experiment tags work only with the main instance. Turn off [send to sub instance].');
+  } else if (MODULE_TAG_TYPES[data.tagType] === 'experiment') {
+    executeExperimentTag();
+  } else {
+    executeStrategyTag();
+  }
+} else if (data.sendToSubInstance) {
+  // 하위 인스턴스가 없으면 페이지 SDK로 대신 보내지 않는다 — 다른 프로젝트로 새는 것을 막는다
+  if (copyFromWindow(SUB_INSTANCE_APPID_PATH)) {
+    executeEventSending();
+  } else {
+    fail('Sub instance not found: ' + SUB_INSTANCE_PATH + '. Run the init tag with sub instance option first.');
+  }
 } else {
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   const sdkCheck = checkSDKAvailability(instanceName);
@@ -3652,36 +4324,52 @@ ___WEB_PERMISSIONS___
                   { "type": 8, "boolean": true }
                 ]
               },
-              {
-                "type": 3,
-                "mapKey": [
-                  { "type": 1, "string": "key" },
-                  { "type": 1, "string": "read" },
-                  { "type": 1, "string": "write" },
-                  { "type": 1, "string": "execute" }
-                ],
-                "mapValue": [
-                  { "type": 1, "string": "ta.autoTrackSinglePage" },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": true }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  { "type": 1, "string": "key" },
-                  { "type": 1, "string": "read" },
-                  { "type": 1, "string": "write" },
-                  { "type": 1, "string": "execute" }
-                ],
-                "mapValue": [
-                  { "type": 1, "string": "thinkingdata.autoTrackSinglePage" },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": false },
-                  { "type": 8, "boolean": true }
-                ]
-              }
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.config.appId"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.login"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.logout"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.quick"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setPageProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.setSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.track"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackFirst"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackLink"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackOverwrite"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.trackUpdate"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userAdd"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userAppend"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userDelete"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSet"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userSetOnce"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUniqAppend"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.userUnset"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "dataLayer"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.config.originalUrl"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "te_experiment_module"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsString"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsNumber"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsBoolean"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.getValueAsJson"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.exposure"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.init"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDExperiment.fetch"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.addClientParams"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "TDStrategy.removeClientParam"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "te_strategy_module"}, {"type": 8, "boolean": true}, {"type": 8, "boolean": true}, {"type": 8, "boolean": false}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getAccountId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.getDistinctId"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "ta.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.unsetSuperProperty"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.clearSuperProperties"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.timeEvent"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]},
+              {"type": 3, "mapKey": [{"type": 1, "string": "key"}, {"type": 1, "string": "read"}, {"type": 1, "string": "write"}, {"type": 1, "string": "execute"}], "mapValue": [{"type": 1, "string": "thinkingdata.gtmSub.timeEvent"}, {"type": 8, "boolean": false}, {"type": 8, "boolean": false}, {"type": 8, "boolean": true}]}
             ]
           }
         }
@@ -3707,6 +4395,10 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "https://cdn.jsdelivr.net/npm/thinkingdata-browser"
+              },
+              {
+                "type": 1,
+                "string": "https://sdk.apps.thinkingai.io/web/*"
               }
             ]
           }
@@ -3824,6 +4516,10 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "event"
+              },
+              {
+                "type": 1,
+                "string": "te_strategy.opsProperties"
               }
             ]
           }

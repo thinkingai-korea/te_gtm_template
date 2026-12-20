@@ -1,238 +1,183 @@
-# 🚀 Thinking Engine - All-in-One GTM Template
-
-A comprehensive Google Tag Manager template for the Thinking Engine JavaScript SDK that combines initialization and all event tracking features in a single, user-friendly template.
+# 🚀 Thinking Engine GTM Template — All-in-One Google Tag Manager tag template for the Thinking Engine JavaScript SDK
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![GTM Template Gallery](https://img.shields.io/badge/GTM-Template%20Gallery-4285f4.svg)](https://tagmanager.google.com/gallery/)
 
+For teams that want to install the Thinking Engine (TE) JavaScript SDK and send events through Google Tag Manager, without editing site code.
+Instead of separate initialization and event tags, one template covers SDK initialization and every tracking feature — you just pick a **tag type**. Field labels in the GTM UI are in Korean.
+
 ## ✨ Features
+- **🚀 Initialization (`init`)**: App ID, server URL, SDK CDN URL, instance name (default `ta`), debug logging, remote config fetch toggle (`disableRConfig`), disabling selected preset properties
+- **🤖 Auto-collection** (init tag): `ta_page_show` / `ta_page_hide`, `ta_pageview` (SDK v2.4.0+), `ta_page_click` (SDK v2.5.0+). `ta_pageview` / `ta_page_click` are **off by default** (opt-in) to avoid unexpected data volume. Optional static common properties for all auto-collected events.
+- **📊 Events**: `track`, `pageview` (sends `ta_pageview` manually), `trackFirst`, `trackUpdate`, `trackOverwrite`, `timeEvent`
+- **🖱️ Clicks & SPA** *(new in v2.1.0)*: `trackLink` (click listeners by tag / class / id), `autoTrackSinglePage` (sends `ta_pageview` with the current page's properties on SPA route changes, via the SDK's `quick('autoTrack')`)
+- **👤 Users**: `login`, `logout`, `setDistinctId`; user properties `userSet`, `userSetOnce`, `userAdd`, `userUnset`, `userDel` (unsets several properties: one `userUnset` per name), `userDelete` (deletes the user), `userAppend`, `userUniqAppend`
+- **🌍 Properties**: `setSuperProperties`, `unsetSuperProperties` (one `unsetSuperProperty` per name), `clearSuperProperties`, `setPageProperty`
+- **🔢 Keep raw values** *(new in v2.2.0)*: global setting to send property values with the variable's own type (no string-to-number conversion), off by default
+- **🧩 Engage & experiment modules** *(new in v2.3.0)*: opt-in in the init tag. Loads the AE web SDKs for remote config, client-triggered engage tasks (`TDStrategy`) and A/B experiments (`TDExperiment`, AE 6.1+) and bridges them to the dataLayer. New tag types: experiment values → dataLayer, experiment exposure, engage receipt event (delivery funnel), engage client params
+- **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
-### 🎯 **One Template, All Features**
-Unlike traditional templates that require separate initialization and event tags, this all-in-one template provides:
+## 📌 Status
+- Stable. Template version **2.3.0** (see [metadata.yaml](metadata.yaml) change notes).
+- Last commit: 2026-12-19.
+- Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
-- **🚀 SDK Initialization**: Complete SDK setup with advanced configuration options
-- **📊 Event Tracking**: All types of event tracking in one place
-- **👤 User Management**: Comprehensive user identification and attribute management
-- **🌍 Properties Management**: Global and page-specific property handling
-- **🔧 Advanced Features**: Time tracking, first-time events, and data operations
+## 🛠️ Quick Start
+No build step — `template.tpl` itself is the deliverable. Browser tests: `tests/browser-harness.js` (how to run: file header).
 
-### 🎨 **Enhanced User Experience**
-- **Intuitive UI**: Emoji-coded categories and clear field descriptions
-- **Smart Validation**: Real-time input validation with helpful error messages
-- **Contextual Help**: Detailed explanations and examples for each feature
-- **Organized Sections**: Logical grouping with collapsible sections
+1. **Import the template** — GTM → **Templates** → **Tag Templates** → **New** → **Import** → select `template.tpl` → **Save**.
+2. **Create the initialization tag** — new tag with the imported template (shown in GTM as **Agentic Engine 웹 SDK**), tag type **🚀 초기화 (init)**:
+   - **App ID** (required): the project's `APP_ID` (not the numeric project ID). Console: settings (gear icon, top right) → 프로젝트 관리 → 연동 설정
+   - **Server URL** (required): the project's data receiving URL, on the same page under 데이터 수집 주소 (use the public address). The default is one specific receiver, so change it if your project's address is different. A trailing `/sync_js` is optional: the SDK keeps only the scheme and host and adds the path itself
+   - **Instance Name**: SDK instance name (default `ta`)
+   - Trigger: **All Pages** → **Save**
+3. **Create event tags** — pick a tag type (`track`, `login`, `userSet`, …), fill in its parameters, set triggers.
+4. **Verify & publish** — GTM **Preview** mode + SDK debug logging, check data arrives in the Thinking Engine dashboard, then **Submit**.
 
-### 📋 **Supported Tag Types**
+## 🗂️ Structure
+```
+template.tpl    # the GTM template (TERMS_OF_SERVICE, INFO, TEMPLATE_PARAMETERS, SANDBOXED_JS, WEB_PERMISSIONS, TESTS)
+metadata.yaml   # Template Gallery metadata and per-version change notes
+README.md
+LICENSE         # Apache 2.0
+tests/
+  browser-harness.js   # runs the template's sandboxed code in headless Chrome with mocked GTM APIs (how to run: file header)
+  gtm-live/            # builds a small probe template from the module code and checks it in a published test container
+```
 
-#### 🚀 **Initialization**
-- SDK initialization with customizable configuration
-- Auto-tracking settings (page show/hide, single-page pageview, element click)
-- Auto-track common properties (static props applied to all auto-collected events)
-- Remote config fetch toggle (`disableRConfig`)
-- Debug logging controls
+## ⚙️ Configuration
+No environment variables. App ID, server URL and all other options are entered in the GTM tag fields.
+New SDK methods must be registered in the template's `WEB_PERMISSIONS` before they can be called.
 
-#### 📊 **Event Tracking**
-- **Basic Events** (`track`): Standard event transmission
-- **First-time Events** (`trackFirst`): Prevent duplicate first-time actions
-- **Update Events** (`trackUpdate`): Modify existing events
-- **Overwrite Events** (`trackOverwrite`): Replace event data completely
-- **Time Events** (`timeEvent`): Start timing for duration measurement
+## 📖 Details
 
-#### 👤 **User Management**
-- **Login/Logout** (`login`, `logout`): User session management
-- **Guest ID** (`setDistinctId`): Anonymous user tracking
-- **User Properties**:
-  - `userSet`: Set/update user attributes
-  - `userSetOnce`: Set attributes only once
-  - `userAdd`: Increment numeric attributes
-  - `userUnset`: Remove specific attribute values
-  - `userDel`: Delete multiple attributes
-  - `userDelete`: Remove all user attributes
-  - `userAppend`: Add values to array attributes
-  - `userUniqAppend`: Add unique values to arrays
-
-#### 🌍 **Properties Management**
-- **Global Properties** (`setSuperProperties`): Apply to all events
-- **Remove Global Properties** (`unsetSuperProperties`, `clearSuperProperties`)
-- **Page Properties** (`setPageProperty`): Page-specific context
-
-#### 🖱️ **Auto-collection & SPA** *(new in v2.1.0)*
-- **Element Click Tracking** (`trackLink`): bind click listeners to elements by tag / class / id
-- **Single-Page View Refresh** (`autoTrackSinglePage`): re-trigger page view on SPA route changes
-
-> Auto-collected events `ta_pageview` (SDK v2.4.0+) and `ta_page_click` (SDK v2.5.0+) are configured in the **Initialization** tag's auto-tracking settings and are **off by default** (opt-in) to avoid unexpected data volume.
-
-## 🛠️ **Installation & Usage**
-
-### 1. Import Template
-1. In Google Tag Manager, go to **Templates** → **Tag Templates**
-2. Click **New** → **Import**
-3. Select the `Thinking Engine.tpl` file
-4. **Save** the template
-
-### 2. Create SDK Initialization Tag
-1. Create a new tag using the "Thinking Engine" template
-2. Select **🚀 초기화 (init)** as tag type
-3. Configure required settings:
-   - **App ID**: Your Thinking Engine project ID
-   - **Server URL**: Data collection endpoint (use default)
-   - **Instance Name**: SDK instance name (default: "ta")
-4. Set trigger to fire on all pages
-5. **Save** and **Submit**
-
-### 3. Create Event Tracking Tags
-1. Create additional tags for specific events
-2. Select appropriate tag type (track, login, userSet, etc.)
-3. Configure event-specific parameters
-4. Set appropriate triggers
-5. **Save** and **Submit**
-
-## 📖 **Configuration Examples**
-
-### Basic Event Tracking
+### Configuration examples
 ```
 Tag Type: 📊 기본 이벤트 전송 (track)
 Event Name: button_click
-Event Properties:
-  - button_id: "cta_button"
-  - page_section: "header"
-```
+Event Properties:  button_id: "cta_button", page_section: "header"
 
-### User Login
-```
 Tag Type: 👤 로그인 (login)
 Account ID: {{User ID Variable}}
-```
 
-### User Properties
-```
-Tag Type: ⚙️ 사용자 속성 설정 (userSet)
-User Properties:
-  - membership_level: "premium"
-  - preferred_language: "ko"
-```
+Tag Type: ⚙️ 유저 속성 설정 (userSet)
+User Properties:   membership_level: "premium", preferred_language: "ko"
 
-### Global Properties
-```
 Tag Type: 🌍 공통 속성 설정 (setSuperProperties)
-Global Properties:
-  - app_version: "2.1.0"
-  - platform: "web"
+Global Properties: app_version: "2.1.0", platform: "web"
+
+Tag Type: 🌍 페이지 공통 속성 설정 (setPageProperty)
+Page Properties:   page_category: "product", content_type: "detail"
 ```
 
-## 🔧 **Advanced Features**
-
-### First-time Event Tracking
-Prevent duplicate tracking of important one-time actions:
+### First-time events (`trackFirst`)
+Prevent duplicate tracking of one-time actions:
 ```
 Tag Type: 📊 최초 이벤트 (trackFirst)
 Event Name: app_install
 First Check ID: {{User ID}} (optional)
 ```
 
-### Time-based Tracking
-Measure duration between events:
+### Duration (`timeEvent` → `track`)
 ```
-1. Start timing: Tag Type: 📊 이벤트 시간측정 (timeEvent)
-   Event Name: video_play
-
-2. Send timed event: Tag Type: 📊 기본 이벤트 전송 (track)
-   Event Name: video_play
-   (Duration will be automatically included)
+1. Tag Type: 📊 이벤트 시간측정 (timeEvent)   Event Name: video_play
+2. Tag Type: 📊 기본 이벤트 전송 (track)       Event Name: video_play   (duration is added automatically)
 ```
 
-### Page-specific Properties
-Set context that applies only to current page:
-```
-Tag Type: 🌍 페이지 공통 속성 설정 (setPageProperty)
-Page Properties:
-  - page_category: "product"
-  - content_type: "detail"
-```
-
-### Element Click Tracking (`trackLink`)
-Bind click listeners to elements matching tag/class/id rules:
+### Element clicks (`trackLink`)
 ```
 Tag Type: 🖱️ 요소 클릭 추적 (trackLink)
 Event Name: link_click
-Element Rules:
-  - tag: a
-  - tag: button
-  - class: cta-button
-Event Properties:
-  - section: "header"
+Element Rules:  tag: a / tag: button / class: cta-button
+Event Properties:  section: "header"
 ```
 > Listeners are attached only to elements present when the tag fires. For elements created later (e.g. after route changes), fire `trackLink` again.
 
-### Single-Page App Page Views (`autoTrackSinglePage`)
-Re-trigger a page view on SPA route changes (fire on a History Change trigger):
+### SPA page views
+- `autoTrackSinglePage` tag type (📄 단일 페이지 조회 보내기): fire it on a **History Change** trigger. Don't use it together with the init tag's `ta_pageview` auto-collection, which already sends a page view on route changes (you would count each page twice).
+- Or enable auto-collection in the init tag's **🤖 자동 수집 설정** group:
 ```
-Tag Type: 📄 단일 페이지 조회 갱신 (autoTrackSinglePage)
-```
-
-### Auto-collected Events (Initialization tag)
-Enable in the init tag's **🤖 자동 수집 설정** group:
-```
-☑ 📄 ta_pageview   (single-page view, SDK v2.4.0+)
-☑ 🖱️ ta_page_click (element click, SDK v2.5.0+)
+☑ 📄 ta_pageview   (SDK v2.4.0+)
+☑ 🖱️ ta_page_click (SDK v2.5.0+)
 🔧 Common properties: source = {{Traffic Source}}
 ```
 
-## 🎯 **Best Practices**
+### Engage & experiment modules (v2.3.0)
+Turn them on in the init tag's **🧩 운영·실험 모듈 (AE)** group. After the analytics SDK is initialized, the tag loads these files in order from `https://sdk.apps.thinkingai.io/web/` (the AE web SDKs are not on npm):
 
-### 1. **Initialization First**
-- Always create and deploy the initialization tag before any tracking tags
-- Use the same instance name across all tags
+| Module | File |
+|---|---|
+| Remote config (always, when any module is on) | `remoteconfig/1.3.0/tdremoteconfig.umd.min.js` |
+| A/B experiments | `experiment/1.0.0/tdexperiment.umd.min.js` |
+| Client-triggered engage tasks | `strategy/1.3.0/tdstrategy.umd.min.js` |
 
-### 2. **Organized Naming**
-- Use clear, consistent event names (e.g., `button_click`, `page_view`)
-- Follow naming conventions: lowercase with underscores
+The modules attach to the analytics SDK the init tag created (`TDApp.init` is not used, so the analytics SDK is not initialized twice). They are not available with the sub-instance option. Each module is attached once per page: a later init tag can turn on a module an earlier init tag left off.
 
-### 3. **Property Management**
-- Use global properties for app-wide context (version, platform)
-- Use page properties for page-specific context
-- Use user properties for user-specific attributes
+dataLayer events pushed by the template:
 
-### 4. **Testing & Debugging**
-- Enable debug logging during development
-- Test in Preview mode before publishing
-- Verify data in Thinking Engine dashboard
+| Event | When | Data |
+|---|---|---|
+| `te_experiment_ready` | experiment values fetched | – |
+| `te_experiment_error` | the server answered HTTP 200 with an error code, or a module file failed to load (`code: module_load_failed`). Not sent on HTTP errors (4xx/5xx), 5xx error codes, network errors or ad blockers | `te_experiment_error.code`, `.message` |
+| `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
+| `te_strategy_trigger` | an engage task was triggered (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
+| `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
 
-## 🔍 **Troubleshooting**
+The events go to the default `dataLayer`. In a container with a renamed data layer, GTM triggers won't see them.
 
-### Common Issues
+Experiment setup:
+```
+Init tag:    ☑ 🧪 A/B 실험 모듈 켜기   ☑ 값을 읽을 때 노출 이벤트 자동 전송
+Tag:         🧪 실험 값 읽기 → dataLayer   (trigger: Custom Event te_experiment_ready + Page Path where the experiment is shown)
+             button_color | 글자,  discount | 숫자
+Variable:    Data Layer Variable  te_experiment.button_color
+```
+- Automatic exposure is on by default (same as the SDK): reading a value records the exposure, and the tag reads every feature in its table. Fire the tag only on pages where the experiment is shown, and put only features shown on the same screen in one tag. Otherwise visitors who never saw the variant are counted. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
+- Pick the value type that matches the feature's type in the experiment module. A mismatch can return the type's default (e.g. a number feature read as 글자 gives `""`).
+- After a **👤 로그인**, **👤 로그아웃** or **👤 게스트 ID 설정** tag changes the user, the template calls `TDExperiment.fetch()` so values follow the new user (the remote config SDK refetches on its own, but the experiment SDK doesn't re-read those values). No event fires when the new values arrive: tags that read values later in the page, or on the next page, get them. Logging in again with the same account doesn't refetch.
+- Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): on HTTP errors, 5xx error codes, network errors or ad blockers, neither event fires.
 
-**"SDK not found" Error**
-- Ensure initialization tag fires before tracking tags
-- Check that the same instance name is used across all tags
-- Verify App ID and server URL are correct
+Engage setup:
+```
+Init tag:    ☑ 📣 운영 클라이언트 트리거 켜기
+Tag:         your popup tag (Custom HTML etc.)      trigger: Custom Event te_strategy_trigger   reads te_strategy.content
+Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_show    fire when the popup is shown   (실제 도달)
+Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_click   fire when its button is clicked (푸시 클릭)
+Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}   any trigger, before or after the init tag
+```
+- The template only hands the task result to the dataLayer. Rendering is up to your tag, including client channels made with 기존 편집 (in-app message layouts): the web SDK delivers the layout as JSON in `content` and does not draw it.
+- The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it.
+- **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** uses the same event name and properties fields as **📊 기본 이벤트 전송**. It sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
+- **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. A row with an empty value cell removes that param. A row whose variable has no value yet (undefined) is skipped, so a value set on an earlier page stays. If a name appears twice, the last row wins. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
+- **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
-**Events Not Appearing**
-- Check network tab for successful API calls
-- Verify event name follows naming conventions
-- Enable debug logging to see detailed execution logs
+Limits:
+- Engage and experiment tags work only with the main instance. With **하위 인스턴스로 보내기** on, they fail instead of sending to another project.
+- The module files are loaded from `https://sdk.apps.thinkingai.io/web/`. To host them yourself, change the URL constants in the template code and the `inject_script` permission.
+- Not supported by the template: `setCustomBucketId`, `customFetchParams` and other experiment SDK options beyond the ones in the init tag.
+- GTM limits the number of fields per template: it rejected this template at 105 fields (groups included) asking to remove 5, and accepted it at 100. The template is at 100, so a new field must replace or share an existing one.
 
-**Validation Errors**
-- Review error messages for specific field requirements
-- Ensure required fields are populated
-- Check data formats match expected patterns
+### Best practices
+- Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.
+- Event names: clear, lowercase with underscores (e.g. `button_click`).
+- Global properties for app-wide context, page properties for page context, user properties for user attributes.
+- Enable debug logging and test in Preview mode before publishing.
 
-## 📚 **Additional Resources**
+### Troubleshooting
+- **"SDK not found"**: the init tag must fire before tracking tags; instance names must match; check App ID and server URL.
+- **Permission error on the instance name** (the init tag never finishes): the template's permissions allow only `ta` for the init tag, and `ta` or `thinkingdata` for other tags. Keep the default `ta`.
+- **`te_experiment_ready` never fires**: the remote config request failed (HTTP error, network, ad blocker). See the time-limit advice above.
+- **Events not appearing**: check the network tab for successful requests, check event naming, enable debug logging.
+- **Validation errors**: read the field error message, fill required fields, check value formats.
 
+## 📚 More
+- [metadata.yaml](metadata.yaml) — version history (change notes)
 - [Thinking Engine Documentation](https://docs.thinkingdata.cn/)
-- [GTM Template Development Guide](https://developers.google.com/tag-platform/tag-manager/templates)
 - [JavaScript SDK Reference](https://docs.thinkingdata.cn/ta-manual/latest/installation/client_sdk/js_sdk_installation/js_sdk_installation.html)
+- [GTM Template Development Guide](https://developers.google.com/tag-platform/tag-manager/templates)
 
-## 🤝 **Contributing**
-
+## 🤝 Contributing
 Contributions are welcome! Please feel free to submit issues and enhancement requests.
 
-## 📄 **License**
-
-This project is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
-
----
-
-**Template Version**: 2.1.0  
-**Compatible with**: Thinking Engine JavaScript SDK (`thinkingdata-browser` v2.x; `ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+)  
-**GTM Template API Version**: Latest  
+## 📄 License
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
