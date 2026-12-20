@@ -6,6 +6,8 @@
 //   종료 코드 0 = 모두 통과. 포트 18090 을 쓴다.
 //   S9~S12 는 2026-12-19 새 눈 검토에서 나온 결함(두 번째 init 의 모듈 무시, 파일 실패 때 실험 이벤트 없음, 운영 결과 합쳐짐)의 재현 시험이다.
 //   S13~S19 는 고객 배포 준비(2026-12-19)에서 찾은 것: 운영 도달 이벤트·클라이언트 파라미터 태그, 로그인 뒤 실험 값 다시 받기, 권한.
+//   S22~S24 는 2026-12-20 고객 배포 뒤 개선: SDK 를 받는 동안 실행된 이벤트 태그를 모아 뒀다가 init 뒤 보낸다(예전엔 실패해서 이벤트가 빠졌다).
+//   S25~S26 은 같은 날 새 눈 검토에서 나온 것: 모듈을 켠 init 의 순서·인자 0개와 3개 함수, 권한 밖 SDK 주소면 [받는 중] 표시가 남던 결함.
 //   S20~S21 은 같은 날 새 눈 검토에서 나온 예전 결함: 권한에 없는 SDK 함수(공통 속성 해제·전체삭제, 사용자 속성 삭제, thinkingdata 의 시간측정),
 //   SDK 에 없는 함수(unsetSuperProperties, autoTrackSinglePage), 속성 삭제 태그가 유저를 통째로 지우는 SDK userDel 을 가리키던 것(권한이 없어 실제 GTM 에서는 권한 오류로 멈췄다).
 //
@@ -91,6 +93,8 @@ function __require(name) {
     case 'getReferrerUrl': return () => document.referrer;
     case 'copyFromDataLayer': return (key) => { if (!__dlOk(key)) __deny('read_data_layer ' + key); return key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window.__model); };
     case 'createQueue': return (n) => { __need(n, 'r'); __need(n, 'w'); window[n] = window[n] || []; return (v) => { window[n].push(v); if (n === 'dataLayer' && __isObj(v)) __merge(window.__model, v); }; };
+    // GTM 과 같게: 권한이 있는지 묻기만 하고 예외는 던지지 않는다. 템플릿은 SDK 주소 확인에만 쓴다
+    case 'queryPermission': return (perm, arg) => { if (perm === 'inject_script') return __urlOk(arg); throw new Error('mock missing queryPermission ' + perm); };
     case 'JSON': return { parse: (t) => JSON.parse(t), stringify: (v) => JSON.stringify(v) };
     default: throw new Error('mock missing: ' + name);
   }
@@ -119,9 +123,11 @@ function check(name, cond, detail) {
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext();
   const receiver = [];
+  const bodies = [];
   await ctx.route('**://receiver.test.invalid/**', (route) => {
     const url = route.request().url();
     receiver.push(url);
+    bodies.push(route.request().postData() || '');
     // 실제 서버 모양: 구성 센터 실패는 code -1(SDK 가 실패 콜백을 부르는 범위), 분석 SDK 설정은 data 포함.
     // HTTP 4xx·5xx 를 주면 SDK 는 실패 콜백을 부르지 않는다(요청 함수가 2xx·304 에서만 끝남). README·도움말에도 그렇게 적었다.
     if (url.includes('/v1/remote-config/get') || url.includes('/v1/remote-config/debug')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":-1,"msg":"mock fail"}' });
@@ -131,12 +137,15 @@ async function newPage(browser, opts = {}) {
   });
   if (opts.blockStrategy) await ctx.route('**/web/strategy/**', (route) => route.abort());
   if (opts.blockRemoteConfig) await ctx.route('**/web/remoteconfig/**', (route) => route.abort());
+  // 분석 SDK 를 늦게·못 받게 해서 [SDK 를 받는 동안 이벤트 태그가 실행되는] 상황을 만든다
+  if (opts.delaySdk) await ctx.route('**/npm/thinkingdata-browser*', async (route) => { await new Promise((r) => setTimeout(r, opts.delaySdk)); route.continue(); });
+  if (opts.blockSdk) await ctx.route('**/npm/thinkingdata-browser*', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.abort(); });
   const page = await ctx.newPage();
   const logs = [];
   page.on('console', (m) => logs.push(m.text()));
   page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
   await page.goto('http://localhost:18090/');
-  return { ctx, page, receiver, logs };
+  return { ctx, page, receiver, bodies, logs };
 }
 
 const waitEvent = (page, ev, ms = 15000) => page.waitForFunction((e) => (window.dataLayer || []).some((x) => x && x.event === e), ev, { timeout: ms }).then(() => true, () => false);
@@ -148,6 +157,8 @@ const run = (page, d) => page.evaluate((x) => window.runTag(x), d);
 const runWithin = (page, d, ms = 5000) => Promise.race([run(page, d), new Promise((r) => setTimeout(() => r('timeout'), ms))]);
 const callCount = (page, path) => page.evaluate((p) => window.__calls.filter((c) => c[0] === 'call' && c[1] === p).length, path);
 const lastArgs = (page, path) => page.evaluate((p) => { const a = window.__callArgs.filter((c) => c[0] === p).pop(); return a ? JSON.parse(JSON.stringify(a[1])) : null; }, path);
+// 수집 서버로 간 요청(주소와 본문)을 풀어 하나의 글로 — SDK 는 이벤트를 주소의 data=(base64)로 보내고, form 본문으로 보낼 때도 있다
+const sentText = (items) => items.map((x) => { let out = x; try { const params = x.startsWith('http') ? new URL(x).searchParams : new URLSearchParams(x); for (const [, v] of params) { out += ' ' + v + ' ' + Buffer.from(v, 'base64').toString('utf8'); } } catch (e) { /* 풀 수 없으면 그대로 */ } return out; }).join('\n');
 const findParam = (list, name) => { for (const p of list) { if (p.name === name) return p; if (p.subParams) { const f = findParam(p.subParams, name); if (f) return f; } } return null; };
 
 (async () => {
@@ -430,6 +441,86 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       check('S19 도움말 안내', exp.includes('다시 받') && st.includes('운영 도달 이벤트') && st.includes('운영 클라이언트 파라미터'), '');
     }
 
+    // S22: SDK 를 받는 동안 실행된 이벤트 태그는 실패하지 않고 모아 뒀다가, SDK 를 init 한 뒤 실행 순서대로 보낸다
+    //      (구매 완료처럼 페이지를 열자마자 실행되는 태그가 SDK 를 받기 전이라 실패해 이벤트가 빠지던 것)
+    {
+      const { ctx, page, receiver, bodies } = await newPage(browser, { delaySdk: 1500 });
+      const id = { instanceNameOther: 'ta', enableLogging: true };
+      const initP = run(page, { ...INIT });
+      await page.waitForFunction(() => window.__calls.some((c) => c[0] === 'inject'));
+      const rs = [];
+      rs.push(await runWithin(page, { tagType: 'login', accountId: 'queued_user', ...id }));
+      rs.push(await runWithin(page, { tagType: 'setSuperProperties', superProperties: [{ name: 'sp_q', value: '1' }], ...id }));
+      rs.push(await runWithin(page, { tagType: 'track', trackEventName: 'queued_purchase', trackEventProperties: [{ name: 'price', value: '1200' }], ...id }));
+      rs.push(await runWithin(page, { tagType: 'userDel', deleteProperties: 'q_a, q_b', ...id }));
+      const early = await page.evaluate(() => window.__calls.filter((c) => c[0] === 'call' && /^(ta|thinkingdata)\./.test(c[1])).map((c) => c[1]));
+      check('S22 SDK 받는 중 이벤트 태그 4개 → 성공(모아 둠), 아직 SDK 호출 없음', rs.every((r) => r === 'success') && early.length === 0, `${JSON.stringify(rs)} ${JSON.stringify(early)}`);
+      const ri = await initP;
+      const seq = await page.evaluate(() => window.__calls.filter((c) => c[0] === 'call' && /^(ta|thinkingdata)\./.test(c[1])).map((c) => c[1]));
+      check('S22 init 뒤 모아 둔 호출을 실행 순서대로', ri === 'success' && JSON.stringify(seq) === JSON.stringify(['thinkingdata.init', 'ta.login', 'ta.setSuperProperties', 'ta.track', 'ta.userUnset', 'ta.userUnset']), `${ri} ${JSON.stringify(seq)}`);
+      check('S22 값 그대로(숫자 변환 포함)', JSON.stringify(await lastArgs(page, 'ta.track')) === JSON.stringify(['queued_purchase', { price: 1200 }]) && JSON.stringify(await lastArgs(page, 'ta.login')) === '["queued_user"]', JSON.stringify(await lastArgs(page, 'ta.track')));
+      const st = await page.evaluate(() => ({ acc: window.ta.getAccountId(), sp: window.ta.getSuperProperties().sp_q, loading: window.te_sdk_loading, q: (window.te_gtm_queue || []).length }));
+      check('S22 SDK 에 실제로 들어감(계정 ID · 공통 속성), 대기열 비고 받는 중 표시 꺼짐', st.acc === 'queued_user' && st.sp === 1 && st.loading === false && st.q === 0, JSON.stringify(st));
+      await page.waitForTimeout(1500);
+      check('S22 모아 둔 이벤트가 수집 서버로 감', sentText(receiver.concat(bodies)).includes('"#event_name":"queued_purchase"'), String(receiver.length));
+      const n = await callCount(page, 'ta.track');
+      const r2 = await runWithin(page, { tagType: 'track', trackEventName: 'after_init', ...id });
+      check('S22 init 뒤 태그는 바로 보냄(모으지 않음)', r2 === 'success' && (await callCount(page, 'ta.track')) === n + 1 && (await page.evaluate(() => (window.te_gtm_queue || []).length)) === 0, r2);
+      check('S22 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S23: SDK 를 못 받으면 모아 둔 호출은 버리고, 그 뒤 이벤트 태그는 예전처럼 실패한다
+    {
+      const { ctx, page } = await newPage(browser, { blockSdk: true });
+      const id = { instanceNameOther: 'ta', enableLogging: true };
+      const initP = run(page, { ...INIT });
+      await page.waitForFunction(() => window.__calls.some((c) => c[0] === 'inject'));
+      const r0 = await runWithin(page, { tagType: 'track', trackEventName: 'lost_event', ...id });
+      const ri = await initP;
+      const st = await page.evaluate(() => ({ loading: window.te_sdk_loading, q: (window.te_gtm_queue || []).length }));
+      const r1 = await runWithin(page, { tagType: 'track', trackEventName: 'after_fail', ...id });
+      check('S23 SDK 실패 → init 실패, 대기열 비우고 받는 중 표시 꺼짐, 뒤 태그는 실패', r0 === 'success' && ri === 'failure' && st.loading === false && st.q === 0 && r1 === 'failure', `${r0} ${ri} ${JSON.stringify(st)} ${r1}`);
+      check('S23 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S24: 초기화 태그가 시작도 안 했으면 모으지 않고 예전처럼 실패한다(설정 실수를 숨기지 않는다)
+    {
+      const { ctx, page } = await newPage(browser);
+      const r = await runWithin(page, { tagType: 'track', trackEventName: 'no_init', instanceNameOther: 'ta', enableLogging: true });
+      check('S24 초기화 태그 없이 이벤트 태그 → 실패, 대기열 없음', r === 'failure' && (await page.evaluate(() => window.te_gtm_queue === undefined)), r);
+      await ctx.close();
+    }
+    // S25: 모듈을 켠 init — 모아 둔 로그인은 모듈 파일을 받기 전에 들어간다(실험 모듈이 로그인한 유저로 값을 받게).
+    //      인자 0개(logout)·3개(trackLink) 함수도 모았다가 같은 인자로 부른다
+    {
+      const { ctx, page } = await newPage(browser, { delaySdk: 1500 });
+      const id = { instanceNameOther: 'ta', enableLogging: true };
+      const initP = run(page, { ...INIT, enableExperiment: true });
+      await page.waitForFunction(() => window.__calls.some((c) => c[0] === 'inject'));
+      const rs = [];
+      rs.push(await runWithin(page, { tagType: 'logout', ...id }));
+      rs.push(await runWithin(page, { tagType: 'login', accountId: 'exp_user', ...id }));
+      rs.push(await runWithin(page, { tagType: 'trackLink', trackLinkEventName: 'cta_click', trackLinkRules: [{ selectorType: 'id', selectorValue: 'cta' }], ...id }));
+      const ri = await initP;
+      const order = await page.evaluate(() => window.__calls
+        .filter((c) => (c[0] === 'call' && /^ta\.(logout|login|trackLink)$/.test(c[1])) || (c[0] === 'inject' && c[1].includes('/remoteconfig/')))
+        .map((c) => (c[0] === 'inject' ? 'inject:remoteconfig' : c[1])));
+      check('S25 모듈 켠 init: 모아 둔 logout·login·trackLink 를 모듈 파일 받기 전에 순서대로', rs.every((r) => r === 'success') && ri === 'success' && JSON.stringify(order) === '["ta.logout","ta.login","ta.trackLink","inject:remoteconfig"]', `${JSON.stringify(rs)} ${ri} ${JSON.stringify(order)}`);
+      check('S25 인자 0개·3개 그대로', JSON.stringify(await lastArgs(page, 'ta.logout')) === '[]' && JSON.stringify(await lastArgs(page, 'ta.trackLink')) === JSON.stringify([{ id: ['cta'] }, 'cta_click', {}]), JSON.stringify(await lastArgs(page, 'ta.trackLink')));
+      check('S25 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S26: SDK 주소가 템플릿 권한 밖이면 받기를 시작하지 않고 실패한다
+    //      (새 눈 검토 결함: injectScript 가 권한 오류로 멈춰 [받는 중] 표시가 켜진 채 남고, 뒤 이벤트 태그가 성공으로 끝나며 모이기만 했다)
+    {
+      const { ctx, page } = await newPage(browser);
+      const r0 = await runWithin(page, { ...INIT, sdkUrl: 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.1' });
+      const loading = await page.evaluate(() => window.te_sdk_loading);
+      const r1 = await runWithin(page, { tagType: 'track', trackEventName: 'after_bad_url', instanceNameOther: 'ta', enableLogging: true });
+      check('S26 권한 밖 SDK 주소 → init 실패, 받는 중 표시 안 켜짐, 뒤 이벤트 태그는 실패', r0 === 'failure' && loading !== true && r1 === 'failure', `${r0} ${loading} ${r1}`);
+      check('S26 권한 오류 전에 미리 거름(queryPermission)', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
     // S20: 템플릿이 부르는 SDK 함수는 세 경로(ta · thinkingdata · 하위 인스턴스) 모두 실행 권한이 있고, 실제 SDK 에 있다
     {
       const methods = [...new Set([...sandbox.matchAll(/callTE(?:[0-3]|Each)\('([A-Za-z]+)'/g)].map((m) => m[1]))].sort();

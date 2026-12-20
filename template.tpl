@@ -1628,6 +1628,7 @@ const getReferrerUrl = require('getReferrerUrl');
 const copyFromDataLayer = require('copyFromDataLayer');
 const createQueue = require('createQueue');
 const JSON = require('JSON');
+const queryPermission = require('queryPermission');
 
 // =============================================================================
 // 상수 정의
@@ -1641,6 +1642,12 @@ const SUB_INSTANCE_APPID_PATH = SUB_INSTANCE_PATH + '.config.appId';
 const LOG_PREFIX = '[TE All-in-One] ';
 const STORAGE_PREFIX = 'te_';
 const INSTANCES_STORAGE_KEY = STORAGE_PREFIX + 'instances';
+// 초기화 태그가 분석 SDK 를 받는 동안 실행된 이벤트 태그의 호출을 모아 두는 곳과 [받는 중] 표시.
+// 받는 동안 이벤트 태그는 실패하지 않고 여기에 모이고, init 이 끝나면 flushPendingCalls 가 실행 순서대로 부른다.
+const PENDING_QUEUE_KEY = 'te_gtm_queue';
+const SDK_LOADING_KEY = 'te_sdk_loading';
+// 이번 실행이 SDK 를 받는 중에 실행된 이벤트 태그인지(메인 실행 로직에서 정한다)
+let queueCalls = false;
 
 // 운영·실험 모듈: 본사 웹 SDK(npm 에 없음)를 회사 서버에서 불러온다. 버전 경로의 파일은 바뀌지 않는다.
 const MODULE_BASE_URL = 'https://sdk.apps.thinkingai.io/web/';
@@ -1854,7 +1861,14 @@ function initializeTE() {
   }
   
   const sdkUrl = data.sdkUrl || SDK_URL_DEFAULT;
+  // 권한 밖 주소면 injectScript 가 권한 오류로 멈춰 콜백이 불리지 않는다 — [받는 중] 표시를 켜기 전에 거른다
+  if (!queryPermission('inject_script', sdkUrl)) {
+    fail('SDK URL is not allowed by the template permissions (inject_script): ' + sdkUrl);
+    return;
+  }
   log('Starting SDK injection from: ' + sdkUrl);
+  // 받는 동안 실행된 이벤트 태그가 실패하지 않고 모이게 한다
+  setInWindow(SDK_LOADING_KEY, true, true);
 
   injectScript(sdkUrl, function() {
     log('SDK loaded successfully');
@@ -1927,7 +1941,9 @@ function initializeTE() {
     // Window에 SDK 준비 상태 설정 (GTM 호환)
     setInWindow('te_sdk_ready', true);
     setInWindow('te_instance_name', instanceName);
-        
+
+    // 모듈보다 먼저 보낸다 — 모아 둔 로그인이 들어간 뒤에 실험 모듈이 그 유저로 값을 받게.
+    flushPendingCalls(instanceName);
 
     markInstanceAsInitialized(instanceName);
     // 모듈까지 불러온 뒤에 끝낸다 — 이 태그를 설정 태그로 둔 실험 태그가 TDExperiment 를 찾을 수 있게.
@@ -1937,6 +1953,7 @@ function initializeTE() {
     });
     
   }, function() {
+    dropPendingCalls();
     fail('Failed to load SDK from: ' + sdkUrl);
   });
 }
@@ -2239,7 +2256,7 @@ function readIdentity(instanceName) {
 }
 
 function changeIdentity(call) {
-  const watch = !data.sendToSubInstance && copyFromWindow('te_experiment_module') === true;
+  const watch = !queueCalls && !data.sendToSubInstance && copyFromWindow('te_experiment_module') === true;
   if (!watch) {
     call();
     return;
@@ -2495,6 +2512,53 @@ function executeEventSending() {
 }
 
 // =============================================================================
+// SDK 를 받는 동안의 호출 모으기
+// 구매 완료처럼 페이지를 열자마자 실행되는 태그가 SDK 를 받기 전이라 실패해 이벤트가 빠지던 것을 막는다.
+// 초기화 태그가 시작되지 않았으면 모으지 않는다(예전처럼 실패해 설정 실수를 숨기지 않는다).
+// =============================================================================
+
+function queueCall(method, args) {
+  createQueue(PENDING_QUEUE_KEY)({method: method, args: args});
+  log('SDK is loading, queued ' + method, args);
+}
+
+function queueAndFinish(method, args) {
+  queueCall(method, args);
+  success('Queued until the SDK loads: ' + method);
+}
+
+function callWithArgs(path, args) {
+  if (args.length === 0) return callInWindow(path);
+  if (args.length === 1) return callInWindow(path, args[0]);
+  if (args.length === 2) return callInWindow(path, args[0], args[1]);
+  return callInWindow(path, args[0], args[1], args[2]);
+}
+
+function flushPendingCalls(instanceName) {
+  const pending = copyFromWindow(PENDING_QUEUE_KEY) || [];
+  setInWindow(PENDING_QUEUE_KEY, [], true);
+  setInWindow(SDK_LOADING_KEY, false, true);
+  const target = copyFromWindow(instanceName) ? instanceName : 'thinkingdata';
+  let i = 0;
+  while (i < pending.length) {
+    callWithArgs(target + '.' + pending[i].method, pending[i].args);
+    i++;
+  }
+  if (pending.length) {
+    log('Sent ' + pending.length + ' calls queued while the SDK was loading');
+  }
+}
+
+function dropPendingCalls() {
+  const pending = copyFromWindow(PENDING_QUEUE_KEY) || [];
+  setInWindow(PENDING_QUEUE_KEY, [], true);
+  setInWindow(SDK_LOADING_KEY, false, true);
+  if (pending.length) {
+    log('SDK failed to load, dropped ' + pending.length + ' queued calls');
+  }
+}
+
+// =============================================================================
 // Thinking Engine 인스턴스 호출 함수들
 // =============================================================================
 
@@ -2503,6 +2567,10 @@ function callTE1(method, arg1) {
     log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
     callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1);
     success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
+  if (queueCalls) {
+    queueAndFinish(method, [arg1]);
     return;
   }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
@@ -2527,6 +2595,10 @@ function callTE2(method, arg1, arg2) {
     success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
     return;
   }
+  if (queueCalls) {
+    queueAndFinish(method, [arg1, arg2]);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -2546,6 +2618,10 @@ function callTE3(method, arg1, arg2, arg3) {
     log('Calling ' + SUB_INSTANCE_PATH + '.' + method);
     callInWindow(SUB_INSTANCE_PATH + '.' + method, arg1, arg2, arg3);
     success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
+    return;
+  }
+  if (queueCalls) {
+    queueAndFinish(method, [arg1, arg2, arg3]);
     return;
   }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
@@ -2569,6 +2645,10 @@ function callTE0(method) {
     success('Successfully called ' + SUB_INSTANCE_PATH + '.' + method);
     return;
   }
+  if (queueCalls) {
+    queueAndFinish(method, []);
+    return;
+  }
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   
   const actualInstance = copyFromWindow(instanceName);
@@ -2585,6 +2665,15 @@ function callTE0(method) {
 
 // 같은 SDK 함수를 값마다 한 번씩 부르고 태그는 한 번만 성공으로 끝낸다
 function callTEEach(method, args) {
+  if (queueCalls) {
+    let qi = 0;
+    while (qi < args.length) {
+      queueCall(method, [args[qi]]);
+      qi++;
+    }
+    success('Queued until the SDK loads: ' + method + ' x' + args.length);
+    return;
+  }
   let target = SUB_INSTANCE_PATH;
   if (!data.sendToSubInstance) {
     const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
@@ -2629,6 +2718,10 @@ if (data.tagType === 'init') {
   } else {
     fail('Sub instance not found: ' + SUB_INSTANCE_PATH + '. Run the init tag with sub instance option first.');
   }
+} else if (copyFromWindow(SDK_LOADING_KEY) === true) {
+  // 초기화 태그가 SDK 를 받는 중 — 실패하지 않고 모아 두었다가 init 뒤에 보낸다
+  queueCalls = true;
+  executeEventSending();
 } else {
   const instanceName = data.instanceNameOther || INSTANCE_NAME_DEFAULT;
   const sdkCheck = checkSDKAvailability(instanceName);
@@ -3889,6 +3982,84 @@ ___WEB_PERMISSIONS___
                   {
                     "type": 1,
                     "string": "te_sdk_ready"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "te_sdk_loading"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "te_gtm_queue"
                   },
                   {
                     "type": 8,
