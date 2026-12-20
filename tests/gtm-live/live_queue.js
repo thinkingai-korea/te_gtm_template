@@ -1,8 +1,8 @@
 // 시험 템플릿(make_probe.py)을 게시한 GTM 컨테이너로 [SDK 를 받는 동안 실행된 태그 모으기](v2.3.1)를 실제 GTM 에서 본다.
 // 컨테이너 태그: initFull(초기화 - 모든 페이지 트리거, 수집 서버 https://receiver.test.invalid/sync_js),
-//               login(accountId probe_user) · track(probe_queued, price=1200) 둘 다 모든 페이지(All Pages) 트리거.
-//               같은 트리거의 태그는 실행 순서가 정해져 있지 않으므로 login 태그의 [태그 실행 우선순위]를 10 으로 둔다(track 은 비움 = 0).
-// 분석 SDK 파일을 2초 늦게 주어, 모든 페이지 태그가 SDK 를 받는 동안 실행되게 만든다.
+//               login(accountId probe_user) = 페이지뷰 트리거, track(probe_queued, price=1200) = DOM 사용 가능 트리거.
+//               같은 트리거의 태그는 실행 순서가 정해져 있지 않아서 트리거를 나눴다(페이지뷰가 DOM 사용 가능보다 먼저, Google 도움말 7679319).
+// 분석 SDK 파일을 2초 늦게 주어, 두 태그가 SDK 를 받는 동안 실행되게 만든다.
 // 돌리기: npm i --no-save playwright-core && node tests/gtm-live/live_queue.js <GTM-컨테이너ID> "<chrome 실행 파일>"
 // 수집 서버는 가짜 도메인이라 모두 가로챈다. 실제 수집 서버로 아무것도 나가지 않는다.
 const { chromium } = require('playwright-core');
@@ -38,7 +38,8 @@ const sentText = (urls) => urls.map((u) => { let out = u; try { for (const [, v]
       const page = await ctx.newPage();
       const logs = [];
       page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
-      await page.goto('http://localhost:18092/');
+      // 초기화 태그가 넣은 SDK 스크립트가 load 를 붙잡는다 — load 까지 기다리면 SDK 를 다 받은 뒤라 받는 중을 못 본다
+      await page.goto('http://localhost:18092/', { waitUntil: 'domcontentloaded' });
       const label = delay ? `SDK ${delay}ms 늦게` : 'SDK 바로';
       if (delay) {
         // SDK 를 받는 중일 때 모든 페이지 태그가 이미 실행돼 대기열에 들어가 있어야 한다
