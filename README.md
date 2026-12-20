@@ -18,8 +18,8 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
-- Stable. Template version **2.3.0** (see [metadata.yaml](metadata.yaml) change notes).
-- Last commit: 2026-12-19.
+- Stable. Template version **2.3.1** (see [metadata.yaml](metadata.yaml) change notes).
+- Last commit: 2026-12-20.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
 ## 🛠️ Quick Start
@@ -30,7 +30,7 @@ No build step — `template.tpl` itself is the deliverable. Browser tests: `test
    - **App ID** (required): the project's `APP_ID` (not the numeric project ID). Console: settings (gear icon, top right) → 프로젝트 관리 → 연동 설정
    - **Server URL** (required): the project's data receiving URL, on the same page under 데이터 수집 주소 (use the public address). The default is one specific receiver, so change it if your project's address is different. A trailing `/sync_js` is optional: the SDK keeps only the scheme and host and adds the path itself
    - **Instance Name**: SDK instance name (default `ta`)
-   - Trigger: **All Pages** → **Save**
+   - Trigger: **Initialization - All Pages** → **Save** (it fires before the All Pages, DOM Ready and Window Loaded triggers, so tracking tags on those triggers find the SDK loading or ready)
 3. **Create event tags** — pick a tag type (`track`, `login`, `userSet`, …), fill in its parameters, set triggers.
 4. **Verify & publish** — GTM **Preview** mode + SDK debug logging, check data arrives in the Thinking Engine dashboard, then **Submit**.
 
@@ -159,12 +159,14 @@ Limits:
 
 ### Best practices
 - Deploy the initialization tag before any tracking tag, and use the **same instance name** in every tag.
+- Fire the init tag on the **Initialization - All Pages** trigger. Tracking tags that fire while the init tag is still downloading the SDK are queued and sent in firing order once the SDK is initialized (v2.3.1+); they report success in Preview (debug log: `Queued until the SDK loads: <method>`). Queued events get the time they are sent, a few seconds after they fired. If the SDK fails to load, the queued calls are dropped.
 - Event names: clear, lowercase with underscores (e.g. `button_click`).
 - Global properties for app-wide context, page properties for page context, user properties for user attributes.
 - Enable debug logging and test in Preview mode before publishing.
 
 ### Troubleshooting
-- **"SDK not found"**: the init tag must fire before tracking tags; instance names must match; check App ID and server URL.
+- **"SDK not found"**: the tracking tag fired before the init tag started, or after the SDK failed to load. Fire the init tag on the Initialization trigger; instance names must match; check App ID and server URL. Tags that fire while the SDK is downloading are queued, not failed (v2.3.1+).
+- **"SDK URL is not allowed by the template permissions"** (init tag fails): the template may only load the default SDK URL `https://cdn.jsdelivr.net/npm/thinkingdata-browser`. Keep the default.
 - **Permission error on the instance name** (the init tag never finishes): the template's permissions allow only `ta` for the init tag, and `ta` or `thinkingdata` for other tags. Keep the default `ta`.
 - **`te_experiment_ready` never fires**: the remote config request failed (HTTP error, network, ad blocker). See the time-limit advice above.
 - **Events not appearing**: check the network tab for successful requests, check event naming, enable debug logging.
