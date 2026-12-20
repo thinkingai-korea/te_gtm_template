@@ -2,6 +2,8 @@
 # 쓰는 곳: template.tpl(154KB)은 GTM API 도구로 한 번에 넘기기 어려워, 모듈 코드만 담은 시험 템플릿을 시험 컨테이너에 올린다.
 # 돌리기: python3 tests/gtm-live/make_probe.py template.tpl <출력 경로>.tpl
 # 모듈 코드(loadModuleScript ~ changeIdentity)·상수·도우미·속성 변환·SDK 호출 함수는 원본 그대로 복사한다.
+# 2026-12-20(v2.3.1): SDK 를 받는 동안의 호출 모으기(대기열 상수·함수)와 원본 initializeTE 도 복사한다.
+#   tagType initFull = 원본 initializeTE, track·login = 원본과 같은 받는 중 확인 뒤 callTE 호출. live_queue.js 가 이것을 본다.
 # 모듈 구간에서 새 GTM API·전역을 쓰면 아래 require·keep_globals·read_data_layer 에도 넣어야 한다(빠지면 실제 GTM 에서 권한 오류).
 import json, sys
 src = open(sys.argv[1], encoding='utf-8').read()
@@ -16,6 +18,7 @@ def between(a, b):
     return js[i:j]
 
 consts = between("const STORAGE_PREFIX = 'te_';", "const INSTANCES_STORAGE_KEY")
+consts += between("const PENDING_QUEUE_KEY", "\n// 운영·실험 모듈:")
 consts += between("const MODULE_BASE_URL", "// =============================================================================\n// 헬퍼 함수들")
 helpers = between("const enableLogging = data.enableLogging;", "function success(message) {") 
 helpers += between("function success(message) {", "\n}\n") + "\n}\n"
@@ -23,6 +26,9 @@ modules = between("// 모듈 SDK 는 분석 SDK 를", "// ======================
 assert all(f in modules for f in ('function initializeModules', 'function executeExperimentTag', 'function executeStrategyTag', 'function changeIdentity'))
 convert = between("// 데이터 정규화 및 변환 함수들", "// =============================================================================\n// SDK 상태 확인 함수들")
 callers = between("// Thinking Engine 인스턴스 호출 함수들", "// =============================================================================\n// 단순화된 인스턴스 확인")
+queue = between("// SDK 를 받는 동안의 호출 모으기", "// =============================================================================\n// Thinking Engine 인스턴스 호출 함수들")
+init_full = between("function isInstanceInitialized", "/**\n * 페이지 SDK(window.thinkingdata)에")
+assert 'queueCalls' in callers and 'function flushPendingCalls' in queue and 'flushPendingCalls(instanceName)' in init_full
 sub_consts = between("const SUB_INSTANCE_NAME", "const SUB_INSTANCE_APPID_PATH")
 
 probe_js = """const injectScript = require('injectScript');
@@ -35,12 +41,13 @@ const createQueue = require('createQueue');
 const copyFromDataLayer = require('copyFromDataLayer');
 const makeNumber = require('makeNumber');
 const JSON = require('JSON');
+const queryPermission = require('queryPermission');
 
 const INSTANCE_NAME_DEFAULT = 'ta';
 const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
 const SERVER_URL_DEFAULT = 'https://receiver.test.invalid/sync_js';
 const LOG_PREFIX = '[TE module probe] ';
-""" + sub_consts + consts + helpers + "\n// " + convert + "\n// " + callers + "\n" + modules + """
+""" + sub_consts + consts + helpers + "\n// " + convert + "\n// " + queue + "\n// " + callers + "\n" + init_full + "\n" + modules + """
 // ---- 시험용 init: 분석 SDK init 뒤 원본과 같은 initializeModules 를 부른다 ----
 function probeInit() {
   const done = function(message) {
@@ -62,12 +69,24 @@ function probeInit() {
 
 if (data.tagType === 'init') {
   probeInit();
+} else if (data.tagType === 'initFull') {
+  initializeTE();
 } else if (data.tagType === 'strategyReceipt' || data.tagType === 'strategyClientParams') {
   executeStrategyTag();
-} else if (data.tagType === 'login') {
-  changeIdentity(function() {
-    callTE1('login', data.accountId);
-  });
+} else if (data.tagType === 'login' || data.tagType === 'track') {
+  // 원본 메인 실행과 같은 순서: 받는 중이면 모으고, SDK 가 없으면 실패
+  if (copyFromWindow(SDK_LOADING_KEY) === true) {
+    queueCalls = true;
+  }
+  if (!queueCalls && !copyFromWindow('ta') && !copyFromWindow('thinkingdata') && copyFromWindow('te_sdk_ready') !== true) {
+    fail('SDK not found. Please ensure initialization tag runs first.');
+  } else if (data.tagType === 'login') {
+    changeIdentity(function() {
+      callTE1('login', data.accountId);
+    });
+  } else {
+    callTE2('track', data.trackEventName, convertPropertiesToObject(data.trackEventProperties));
+  }
 } else {
   executeExperimentTag();
 }
@@ -95,7 +114,9 @@ params = [{"type": "SELECT", "name": "tagType", "displayName": "tagType", "macro
                            {"value": "experimentExposure", "displayValue": "experimentExposure"},
                            {"value": "strategyReceipt", "displayValue": "strategyReceipt"},
                            {"value": "strategyClientParams", "displayValue": "strategyClientParams"},
-                           {"value": "login", "displayValue": "login"}],
+                           {"value": "login", "displayValue": "login"},
+                           {"value": "initFull", "displayValue": "initFull"},
+                           {"value": "track", "displayValue": "track"}],
            "simpleValueType": True, "defaultValue": "init"}] + [found[w] for w in want]
 
 perms_all = json.loads(section('WEB_PERMISSIONS', 'TESTS'))
@@ -104,7 +125,8 @@ keep_globals = {'thinkingdata.init', 'thinkingdata.config.originalUrl', 'dataLay
                 'TDExperiment.getValueAsJson', 'TDExperiment.exposure', 'TDStrategy.init',
                 'TDExperiment.fetch', 'TDStrategy.addClientParams', 'TDStrategy.removeClientParam', 'te_strategy_module',
                 'ta', 'thinkingdata', 'ta.track', 'thinkingdata.track', 'ta.login', 'thinkingdata.login',
-                'ta.getAccountId', 'ta.getDistinctId', 'thinkingdata.getAccountId', 'thinkingdata.getDistinctId'}
+                'ta.getAccountId', 'ta.getDistinctId', 'thinkingdata.getAccountId', 'thinkingdata.getDistinctId',
+                'te_sdk_ready', 'te_instance_name', 'te_sdk_loading', 'te_gtm_queue'}
 perms = []
 for p in perms_all:
     pid = p['instance']['key']['publicId']
