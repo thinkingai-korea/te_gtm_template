@@ -169,11 +169,11 @@ ___TEMPLATE_PARAMETERS___
         "name": "appId",
         "displayName": "📋 App ID (필수)",
         "simpleValueType": true,
-        "help": "💡 프로젝트 관리에서 확인할 수 있는 프로젝트 고유 ID입니다. \u003cbr\u003e📍 위치: 오른쪽 상단에 톱니바퀴 아이콘 -\u003e 프로젝트 관리 -\u003e 구성",
+        "help": "💡 프로젝트의 APP_ID 입니다. 숫자로 된 프로젝트 ID 와는 다릅니다. \u003cbr\u003e📍 위치: 오른쪽 위 설정(톱니바퀴) -\u003e 프로젝트 관리 -\u003e 연동 설정",
         "valueValidators": [
           {
             "type": "NON_EMPTY",
-            "errorMessage": "❌ App ID는 필수 입력 항목입니다. 프로젝트 관리 화면에서 확인하세요."
+            "errorMessage": "❌ App ID는 필수 입력 항목입니다. 프로젝트 관리 -\u003e 연동 설정에서 확인하세요."
           },
           {
             "type": "REGEX",
@@ -189,7 +189,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "serverUrl",
         "displayName": "🌐 데이터 수집 서버 URL (필수)",
         "simpleValueType": true,
-        "help": "📡 이벤트 데이터를 전송할 서버 엔드포인트입니다. \u003cbr\u003e⚠️ 기본값을 변경하지 않는 것을 권장합니다.",
+        "help": "📡 이벤트를 보낼 수집 서버 주소입니다. \u003cbr\u003e📍 위치: 오른쪽 위 설정(톱니바퀴) -\u003e 프로젝트 관리 -\u003e 연동 설정 -\u003e 데이터 수집 주소(공용 네트워크 주소) \u003cbr\u003e⚠️ 기본값은 수집 서버 한 곳의 주소입니다. 프로젝트의 주소가 다르면 꼭 바꿔 주세요. 끝의 /sync_js 는 붙여도 되고 빼도 됩니다.",
         "defaultValue": "https://te-receiver-naver.thinkingdata.kr/sync_js",
         "valueValidators": [
           {

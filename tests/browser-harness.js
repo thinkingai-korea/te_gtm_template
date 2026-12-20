@@ -179,6 +179,14 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
     const dg = findParam(params, 'setDistinctIdGroup');
     const dText = [dg.displayName, ...dg.subParams.flatMap((p) => [p.displayName, ...(p.valueValidators || []).map((v) => v.errorMessage)])].join(' | ');
     check('S0 게스트 ID 태그 문구가 모두 [게스트 ID]', dText.split(' | ').every((t) => t.includes('게스트 ID')), dText);
+    // 수집 서버 기본값은 수집 서버 하나의 주소다. 다른 서버를 쓰는 프로젝트가 [기본값을 그대로 두라]는 도움말을 따르면
+    // 데이터가 엉뚱한 서버로 간다 → 콘솔의 [데이터 수집 주소]를 넣으라고 안내한다(2026-12-20). App ID 도 숫자 프로젝트 ID 와 헷갈리지 않게.
+    // 화면 표기: 설정(톱니바퀴) → 프로젝트 관리 → 연동 설정 의 APP_ID · 데이터 수집 주소(2026-11-13 ae-demo 실측, thinkingai 온보딩 가이드)
+    const su = findParam(params, 'serverUrl').help;
+    check('S0 수집 서버 도움말이 [연동 설정]의 [데이터 수집 주소]를 가리키고 기본값 유지를 권하지 않음',
+      su.includes('연동 설정') && su.includes('데이터 수집 주소') && !/변경하지 않는 것을 권장/.test(su), su);
+    const ah = findParam(params, 'appId').help;
+    check('S0 App ID 도움말이 [연동 설정]의 APP_ID 를 가리킴', ah.includes('연동 설정') && ah.includes('APP_ID'), ah);
   }
   await new Promise((r) => server.listen(18090, r));
   const browser = await chromium.launch({ executablePath: CHROME });

@@ -14,6 +14,7 @@ versions:
       - New permissions: inject_script https://sdk.apps.thinkingai.io/web/*, access_globals dataLayer and the TDExperiment / TDStrategy methods, ta/thinkingdata getAccountId and getDistinctId, read_data_layer te_strategy.opsProperties.
       - The modules are off by default, so existing tags behave the same.
       - Korean UI labels follow the AE console wording: 사용자 속성 → 유저 속성, and the setDistinctId tag now says 게스트 ID (#distinct_id) throughout. Only labels and help text changed; saved tag values are the same.
+      - Init tag help: App ID and server URL now say where to find them in the console (settings → 프로젝트 관리 → 연동 설정). The server URL help no longer recommends keeping the default, which is one specific receiver; a trailing /sync_js is optional.
 
       ### 🐛 v2.3.0 fixes (bugs from earlier versions; these existing tags change behavior after updating)
       - userDel tag (delete several user properties) pointed at the SDK's userDel, which deletes the whole user. The permission was missing, so in GTM the tag stopped with a permission error and sent nothing. It now sends one userUnset per property name.
