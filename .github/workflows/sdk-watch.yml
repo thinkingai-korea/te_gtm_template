@@ -1,0 +1,98 @@
+# SDK new version watch (weekly, Monday 10:00 KST)
+# - Analytics SDK: the template loads the unversioned jsdelivr URL, so customer sites get new versions right away.
+#   When the version jsdelivr serves differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
+# - Engage (TDStrategy) / A/B experiment (TDExperiment) / remote config (TDRemoteConfig) web SDKs are pinned on sdk.apps.thinkingai.io.
+#   When the official docs list a newer version, open an issue.
+# New-version issues are not created again if one with the same title exists (open or closed). Read-failure issues are skipped only while one is open,
+# so a closed one comes back if the docs still cannot be read. Pull requests only run the checks and never open issues.
+# Note: GitHub disables scheduled workflows in public repos after 60 days without repository activity; re-enable it in the Actions tab.
+# Logic and wording: tests/sdk-watch.js (tests: tests/sdk-watch.test.js)
+name: SDK version watch
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/sdk-watch.yml'
+      - 'tests/sdk-watch.js'
+      - 'tests/sdk-watch.test.js'
+      - 'tests/sdk-tested.json'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sdk-watch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # browser-harness S27 reads template.tpl at the metadata.yaml sha
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Unit tests
+        run: node tests/sdk-watch.test.js
+
+      - name: Check versions
+        id: check
+        run: node tests/sdk-watch.js check sdk-watch-out >> "$GITHUB_OUTPUT"
+
+      - name: Template tests (browser harness)
+        id: harness
+        if: steps.check.outputs.analytics_changed == 'true' || github.event_name == 'pull_request'
+        run: |
+          npm i --no-save --no-package-lock playwright-core@1.66.1
+          set +e
+          node tests/browser-harness.js template.tpl "$(command -v google-chrome)" > harness.log 2>&1
+          code=$?
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          grep -E '^FAIL' harness.log || true
+          tail -n 30 harness.log
+          node tests/sdk-watch.js analytics "$code" harness.log sdk-watch-out
+
+      - name: Open issues
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          all_titles="$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json title --jq '.[].title')"
+          open_titles="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json title --jq '.[].title')"
+          for t in sdk-watch-out/*.title; do
+            [ -e "$t" ] || continue
+            title="$(cat "$t")"
+            # new-version findings: skip if any issue (open or closed) has the title; read failures: only open ones
+            existing="$all_titles"
+            if [ "$(cat "${t%.title}.dedupe" 2>/dev/null)" = "open" ]; then existing="$open_titles"; fi
+            if printf '%s\n' "$existing" | grep -Fxq -- "$title"; then
+              echo "already exists: $title"
+              continue
+            fi
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "${t%.title}.md"
+          done
+
+      - name: Show findings (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          for t in sdk-watch-out/*.title; do
+            [ -e "$t" ] || continue
+            echo "== $(cat "$t")"
+            cat "${t%.title}.md"
+            echo
+          done
+
+      - name: Fail when template tests fail
+        if: steps.harness.outputs.exit != '' && steps.harness.outputs.exit != '0'
+        run: |
+          echo "browser-harness exit ${{ steps.harness.outputs.exit }}"
+          exit 1

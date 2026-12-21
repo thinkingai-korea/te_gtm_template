@@ -43,6 +43,7 @@ LICENSE         # Apache 2.0
 tests/
   browser-harness.js   # runs the template's sandboxed code in headless Chrome with mocked GTM APIs (how to run: file header)
   gtm-live/            # builds a small probe template from the module code and checks it in a published test container
+  sdk-watch.js         # weekly SDK version check (run by .github/workflows/sdk-watch.yml); sdk-tested.json = last tested analytics SDK
 ```
 
 ## ⚙️ Configuration
