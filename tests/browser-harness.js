@@ -157,6 +157,18 @@ const run = (page, d) => page.evaluate((x) => window.runTag(x), d);
 const runWithin = (page, d, ms = 5000) => Promise.race([run(page, d), new Promise((r) => setTimeout(() => r('timeout'), ms))]);
 const callCount = (page, path) => page.evaluate((p) => window.__calls.filter((c) => c[0] === 'call' && c[1] === p).length, path);
 const lastArgs = (page, path) => page.evaluate((p) => { const a = window.__callArgs.filter((c) => c[0] === p).pop(); return a ? JSON.parse(JSON.stringify(a[1])) : null; }, path);
+// 구성 센터 SDK 의 addClientParams 는 값을 작업 대기열에 올려(저장된 값 읽기 → 넣기 → 저장) 잠시 뒤에 반영한다.
+// 바로 읽으면 빈 값일 수 있어 조건이 맞을 때까지 최대 5초 다시 읽는다(2026-12-21 GitHub Actions 에서 바로 읽은 값이 가끔 {}).
+async function clientParamsWhen(page, ok) {
+  const read = () => page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+  const t0 = Date.now();
+  let cur = await read();
+  while (!ok(cur) && Date.now() - t0 < 5000) {
+    await page.waitForTimeout(100);
+    cur = await read();
+  }
+  return cur;
+}
 // 수집 서버로 간 요청(주소와 본문)을 풀어 하나의 글로 — SDK 는 이벤트를 주소의 data=(base64)로 보내고, form 본문으로 보낼 때도 있다
 const sentText = (items) => items.map((x) => { let out = x; try { const params = x.startsWith('http') ? new URL(x).searchParams : new URLSearchParams(x); for (const [, v] of params) { out += ' ' + v + ' ' + Buffer.from(v, 'base64').toString('utf8'); } } catch (e) { /* 풀 수 없으면 그대로 */ } return out; }).join('\n');
 const findParam = (list, name) => { for (const p of list) { if (p.name === name) return p; if (p.subParams) { const f = findParam(p.subParams, name); if (f) return f; } } return null; };
@@ -382,14 +394,13 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       // 모듈 파일을 실제 서버에서 받는다 — 못 받았으면 te_module_error 가 있으니 결과에 함께 적는다
       const modErr = await page.evaluate(() => JSON.stringify(window.dataLayer.filter((x) => x.event === 'te_module_error')));
       check('S15 운영 모듈이 붙으면 모아 둔 값을 넣음(숫자로 변환)', JSON.stringify(a0) === JSON.stringify([{ vip_level: 3 }]), JSON.stringify(a0) + ' ' + modErr);
-      const cp0 = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+      const cp0 = await clientParamsWhen(page, (c) => c.includes('"vip_level":3'));
       check('S15 모아 둔 값이 구성 센터 SDK 에 실제로 들어감', cp0.includes('"vip_level":3'), cp0);
       const r1 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'channel', value: 'web' }, { name: 'vip_level', value: '' }, { name: 'old_key', value: undefined }], instanceNameOther: 'ta' });
       const a1 = await lastArgs(page, 'TDStrategy.addClientParams');
       const rm = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'TDStrategy.removeClientParam').map((c) => c[1][0]));
       check('S15 모듈 뒤: 바로 넣고, 값 칸이 빈 행은 지우고, 값이 없는 변수(undefined) 행은 건너뜀', r1 === 'success' && JSON.stringify(a1) === JSON.stringify([{ channel: 'web' }]) && JSON.stringify(rm) === '["vip_level"]', `${r1} ${JSON.stringify(a1)} ${JSON.stringify(rm)}`);
-      await page.waitForTimeout(1500);
-      const cp = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
+      const cp = await clientParamsWhen(page, (c) => c.includes('"channel":"web"') && !c.includes('vip_level'));
       check('S15 구성 센터 SDK 에 실제로 들어감', cp.includes('"channel":"web"') && !cp.includes('vip_level'), cp);
       const r2 = await run(page, { tagType: 'strategyClientParams', instanceNameOther: 'ta' });
       check('S15 행이 없으면 실패', r2 === 'failure', r2);
@@ -398,8 +409,10 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       // 변수가 아직 안 채워진 때 실행돼도 앞 페이지에서 넣어 둔 값을 지우지 않는다
       await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'keep_me', value: 'a' }], instanceNameOther: 'ta' });
       const r4 = await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'keep_me', value: undefined }, { name: 'keep_me2', value: null }], instanceNameOther: 'ta' });
-      const cp4 = await page.evaluate(() => JSON.stringify(window.TDRemoteConfig && window.TDRemoteConfig.getClientParams ? window.TDRemoteConfig.getClientParams() : null));
-      check('S15 값이 없는 변수뿐이면 실패하고 저장된 값은 그대로', r4 === 'failure' && cp4.includes('"keep_me":"a"'), `${r4} ${cp4}`);
+      // 기다리는 동안 지우기 호출이 늦게 반영될 수 있으니, 지우기를 부르지 않았는지도 함께 본다
+      const cp4 = await clientParamsWhen(page, (c) => c.includes('"keep_me":"a"'));
+      const rm4 = await page.evaluate(() => window.__callArgs.filter((c) => c[0] === 'TDStrategy.removeClientParam' && /^keep_me/.test(c[1][0])).length);
+      check('S15 값이 없는 변수뿐이면 실패하고 저장된 값은 그대로', r4 === 'failure' && cp4.includes('"keep_me":"a"') && rm4 === 0, `${r4} ${cp4} remove=${rm4}`);
       // 같은 이름이 두 줄이면 뒤 줄이 이긴다
       await page.evaluate(() => { window.__callArgs = []; });
       await run(page, { tagType: 'strategyClientParams', clientParams: [{ name: 'dup', value: '' }, { name: 'dup', value: '1' }], instanceNameOther: 'ta' });
