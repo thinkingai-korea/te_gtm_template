@@ -42,7 +42,8 @@ function parseDocVersion(md, key) {
   const zipRe = new RegExp('https?://download\\.thinkingdata\\.cn/client/[^\\s)"\']*/' + SDKS[key].zip + '_v(\\d+(?:\\.\\d+)+)\\.zip');
   const zip = zipRe.exec(md);
   const latest = /(?:最新版本|최신\s*버전)[*\s]*[:：][*\s]*v?(\d+(?:\.\d+)+)/.exec(md);
-  const version = latest ? latest[1] : zip ? zip[1] : null;
+  const cands = [latest && latest[1], zip && zip[1]].filter(Boolean).sort(compareVersions);
+  const version = cands.length ? cands[cands.length - 1] : null;
   return version ? { version, zipUrl: zip ? zip[0] : null } : null;
 }
 
@@ -65,9 +66,11 @@ function moduleFindings(templateModules, docs) {
     if (!d || !d.version) {
       out.push({
         title: `SDK 버전 점검: 문서에서 ${k} 버전을 못 읽음`,
+        dedupe: 'open',
         body: [
-          `본사 문서 ${page} 에서 ${SDKS[k].name} 웹 SDK 의 [최신 버전]이나 다운로드 링크를 찾지 못했습니다.`,
-          '문서 모양이 바뀌었는지 보고 `tests/sdk-watch.js` 의 읽는 방법을 고쳐 주세요.',
+          `본사 문서 ${page} 에서 ${SDKS[k].name} 웹 SDK 버전을 읽지 못했습니다.`,
+          `이유: ${d && d.error ? d.error : '문서는 받았지만 [최신 버전] 줄과 다운로드 링크가 없음'}`,
+          '네트워크 오류면 다음 주 점검에서 다시 봅니다. 문서 모양이 바뀌었으면 `tests/sdk-watch.js` 의 읽는 방법을 고쳐 주세요. 이 이슈를 닫은 뒤에도 계속 못 읽으면 새 이슈가 생깁니다.',
         ].join('\n\n'),
       });
       continue;
@@ -75,6 +78,7 @@ function moduleFindings(templateModules, docs) {
     if (cur && compareVersions(d.version, cur) > 0) {
       out.push({
         title: `웹 SDK 새 버전: ${k} ${d.version} (템플릿은 ${cur})`,
+        dedupe: 'all',
         body: [
           `본사 문서의 ${SDKS[k].name} 웹 SDK 최신 버전이 ${d.version} 입니다. 템플릿은 ${cur} 을 불러옵니다.`,
           `- 문서: ${page}`,
@@ -83,7 +87,7 @@ function moduleFindings(templateModules, docs) {
           '올리는 순서',
           '1. 문서의 업데이트 로그에서 바뀐 점을 봅니다(초기화 방법, 다른 모듈과 맞는 버전).',
           '2. td-mcp `deploy/scripts/sdk-web-sync.sh` 에 새 줄(버전·zip·sha256)을 더하고 서버에서 실행합니다. 한 번 낸 버전 경로의 파일은 바꾸지 않습니다.',
-          `3. template.tpl 의 \`${SDKS[k].urlConst}\` 버전을 바꾸고 \`tests/browser-harness.js\`, \`tests/gtm-live\` 시험을 돌립니다.`,
+          `3. template.tpl 의 \`${SDKS[k].urlConst}\` 버전과 \`tests/browser-harness.js\` S1 의 모듈 주소를 함께 바꾸고, \`tests/browser-harness.js\`, \`tests/gtm-live\` 시험을 돌립니다.`,
           '4. template.tpl 을 커밋한 뒤 그 커밋 번호로 metadata.yaml 맨 위 sha·changeNotes 를 따로 커밋합니다.',
         ].join('\n'),
       });
@@ -96,11 +100,16 @@ function analyticsState(served, tested) {
   return { served, tested, changed: Boolean(served) && served !== tested };
 }
 
-function analyticsUnknownFinding(served) {
+function analyticsUnknownFinding(served, reason) {
   if (served) return null;
   return {
     title: 'SDK 버전 점검: jsdelivr 에서 분석 SDK 버전을 못 읽음',
-    body: '템플릿 기본 주소(`SDK_URL_DEFAULT`)의 응답에 `x-jsd-version` 머리글이 없고 주소에도 버전이 없습니다. 주소나 CDN 이 바뀌었는지 확인해 주세요.',
+    dedupe: 'open',
+    body: [
+      '템플릿 기본 주소(`SDK_URL_DEFAULT`)에서 분석 SDK 버전을 읽지 못했습니다.',
+      `이유: ${reason || '응답에 \`x-jsd-version\` 머리글이 없고 주소에도 버전이 없음'}`,
+      '네트워크 오류면 다음 주 점검에서 다시 봅니다. 주소나 CDN 이 바뀌었으면 `tests/sdk-watch.js` 를 고쳐 주세요. 이 이슈를 닫은 뒤에도 계속 못 읽으면 새 이슈가 생깁니다.',
+    ].join('\n\n'),
   };
 }
 
@@ -115,7 +124,7 @@ function analyticsFinding(state, exitCode, log) {
     '',
     ok
       ? `템플릿 시험(\`tests/browser-harness.js\`)이 모두 통과했습니다. \`tests/sdk-tested.json\` 을 ${state.served} 로 바꾸면 이 점검이 다음 버전까지 조용해집니다.`
-      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 템플릿 권한(inject_script)은 버전 없는 기본 주소만 허용하므로, 이전 버전으로 고정하려면 템플릿의 기본 주소와 권한을 함께 바꿔 새 버전을 내야 합니다.',
+      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 급히 이전 버전으로 돌려야 하면 그 버전 파일을 회사 서버 `https://sdk.apps.thinkingai.io/web/` 아래에 올리고, 초기화 태그의 [📦 SDK CDN URL] 칸을 그 주소로 바꾸면 됩니다(이 주소는 템플릿 권한 안이라 템플릿을 고치지 않아도 됩니다). jsdelivr 의 버전 고정 주소(`@x.y.z`)는 권한 밖이라 쓸 수 없습니다.',
     '',
     ...(failed.length ? ['실패한 시험', '```', ...failed, '```', ''] : []),
     '로그 끝',
@@ -133,6 +142,7 @@ function writeFindings(dir, findings) {
     n++;
     fs.writeFileSync(path.join(dir, `${n}.title`), f.title);
     fs.writeFileSync(path.join(dir, `${n}.md`), f.body);
+    fs.writeFileSync(path.join(dir, `${n}.dedupe`), f.dedupe || 'all');
   }
 }
 
@@ -151,13 +161,13 @@ async function fetchRetry(url, opts = {}, tries = 3) {
 
 async function servedVersion(sdkUrl) {
   const pinned = /@(\d+(?:\.\d+)+)/.exec(sdkUrl || '');
-  if (pinned) return pinned[1];
+  if (pinned) return { version: pinned[1] };
   try {
     const r = await fetchRetry(sdkUrl, { method: 'HEAD' });
-    return r.headers.get('x-jsd-version') || null;
+    return { version: r.headers.get('x-jsd-version') || null };
   } catch (e) {
     console.error('분석 SDK 주소 실패: ' + e.message);
-    return null;
+    return { version: null, error: e.message };
   }
 }
 
@@ -167,7 +177,7 @@ async function docVersion(key) {
     return parseDocVersion(await r.text(), key);
   } catch (e) {
     console.error(`문서 ${key} 실패: ${e.message}`);
-    return null;
+    return { error: e.message };
   }
 }
 
@@ -177,10 +187,11 @@ async function check(outDir) {
   const tested = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'))['thinkingdata-browser'];
   const docs = {};
   for (const k of ['analytics', ...MODULE_KEYS]) docs[k] = await docVersion(k);
-  const served = await servedVersion(v.sdkUrl);
+  const sv = await servedVersion(v.sdkUrl);
+  const served = sv.version;
   const a = { ...analyticsState(served, tested), docs: docs.analytics ? docs.analytics.version : null };
   const findings = moduleFindings(v.modules, docs);
-  const unknown = analyticsUnknownFinding(served);
+  const unknown = analyticsUnknownFinding(served, sv.error);
   if (unknown) findings.push(unknown);
   writeFindings(outDir, findings);
   fs.writeFileSync(path.join(outDir, 'state.json'), JSON.stringify({ template: v, docs, analytics: a }, null, 2));

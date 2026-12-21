@@ -3,7 +3,9 @@
 #   When the version jsdelivr serves differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
 # - Engage (TDStrategy) / A/B experiment (TDExperiment) / remote config (TDRemoteConfig) web SDKs are pinned on sdk.apps.thinkingai.io.
 #   When the official docs list a newer version, open an issue.
-# Issues with the same title (open or closed) are not created again. Pull requests only run the checks and never open issues.
+# New-version issues are not created again if one with the same title exists (open or closed). Read-failure issues are skipped only while one is open,
+# so a closed one comes back if the docs still cannot be read. Pull requests only run the checks and never open issues.
+# Note: GitHub disables scheduled workflows in public repos after 60 days without repository activity; re-enable it in the Actions tab.
 # Logic and wording: tests/sdk-watch.js (tests: tests/sdk-watch.test.js)
 name: SDK version watch
 
@@ -64,10 +66,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json title --jq '.[].title')"
+          all_titles="$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json title --jq '.[].title')"
+          open_titles="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json title --jq '.[].title')"
           for t in sdk-watch-out/*.title; do
             [ -e "$t" ] || continue
             title="$(cat "$t")"
+            # new-version findings: skip if any issue (open or closed) has the title; read failures: only open ones
+            existing="$all_titles"
+            if [ "$(cat "${t%.title}.dedupe" 2>/dev/null)" = "open" ]; then existing="$open_titles"; fi
             if printf '%s\n' "$existing" | grep -Fxq -- "$title"; then
               echo "already exists: $title"
               continue

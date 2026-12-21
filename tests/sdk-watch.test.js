@@ -99,6 +99,44 @@ t('분석 SDK 시험 실패 알림: 로그 끝보다 앞에 있는 FAIL 줄도 �
   assert.match(bad.body, /FAIL {2}S5 앞쪽 실패/);
 });
 
+// 2026-12-21 새 눈 검토에서 나온 것
+t('[최신 버전] 줄보다 다운로드 파일이 새 버전이면 더 높은 쪽과 그 파일', () => {
+  const md = '**最新版本**：v1.5.0\n[下载](https://download.thinkingdata.cn/client/MPMG/web_td_strategy_v1.5.1.zip)';
+  const r = w.parseDocVersion(md, 'strategy');
+  assert.strictEqual(r.version, '1.5.1');
+  assert.match(r.zipUrl, /v1\.5\.1\.zip$/);
+});
+
+t('못 읽음 알림: 이유(네트워크 오류 등)를 본문에, 열린 이슈만 보고 거름', () => {
+  const f = w.moduleFindings({ strategy: '1.3.0', experiment: '1.0.0', remoteconfig: '1.3.0' }, { strategy: { error: 'fetch failed' }, experiment: { version: '1.0.0' }, remoteconfig: { version: '1.3.0' } });
+  assert.strictEqual(f.length, 1);
+  assert.match(f[0].body, /fetch failed/);
+  assert.strictEqual(f[0].dedupe, 'open');
+  const a = w.analyticsUnknownFinding(null, 'HEAD 503');
+  assert.match(a.body, /HEAD 503/);
+  assert.strictEqual(a.dedupe, 'open');
+});
+
+t('새 버전 알림은 닫힌 이슈까지 보고 거름, 시험의 모듈 주소(S1)도 고치라고 안내', () => {
+  const f = w.moduleFindings({ strategy: '1.3.0', experiment: '1.0.0', remoteconfig: '1.3.0' }, { strategy: { version: '1.5.0' }, experiment: { version: '1.0.0' }, remoteconfig: { version: '1.3.0' } });
+  assert.strictEqual(f[0].dedupe, 'all');
+  assert.match(f[0].body, /browser-harness\.js` S1/);
+});
+
+t('분석 SDK 시험 실패 안내: 회사 서버 주소는 권한 안이라 [SDK CDN URL] 칸만 바꿔도 됨', () => {
+  const bad = w.analyticsFinding({ served: '2.8.0', tested: '2.7.1' }, 1, 'FAIL  S1 x');
+  assert.match(bad.body, /sdk\.apps\.thinkingai\.io\/web\//);
+  assert.match(bad.body, /SDK CDN URL/);
+  assert.doesNotMatch(bad.body, /권한을 함께 바꿔/);
+});
+
+t('알림 파일 쓰기: 거르는 범위 N.dedupe (기본 all)', () => {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sdkw-'));
+  w.writeFindings(dir, [{ title: 'a', body: 'A', dedupe: 'open' }, { title: 'b', body: 'B' }]);
+  assert.strictEqual(fs.readFileSync(path.join(dir, '1.dedupe'), 'utf8'), 'open');
+  assert.strictEqual(fs.readFileSync(path.join(dir, '2.dedupe'), 'utf8'), 'all');
+});
+
 t('알림 파일 쓰기: 번호 순서대로 N.title · N.md', () => {
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sdkw-'));
   w.writeFindings(dir, [{ title: 'a', body: 'A' }]);
