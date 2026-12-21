@@ -1,0 +1,109 @@
+// tests/sdk-watch.js 의 판단 시험(네트워크 없이). 돌리기: node tests/sdk-watch.test.js (종료 코드 0 = 통과)
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const w = require('./sdk-watch');
+
+let failures = 0;
+function t(name, fn) {
+  try { fn(); console.log('PASS  ' + name); } catch (e) { failures++; console.log('FAIL  ' + name + '  — ' + e.message); }
+}
+
+// 2026-12-21 문서 원문 그대로(중국어 운영 SDK 쪽, 한국어 분석 SDK 쪽)
+const ZH_STRATEGY = [
+  '**最新版本**：v1.5.0', '', '**更新时间**：2026-12-16', '',
+  '**资源下载：**[下载](https://download.thinkingdata.cn/client/MPMG/web_td_strategy_v1.5.0.zip)',
+].join('\n');
+const KO_ANALYTICS = [
+  '**최신 버전:** v2.7.1', '', '**업데이트 시간:** 2026-12-16', '',
+  '**리소스 다운로드:** [소스 코드](https://github.com/ThinkingDataAnalytics/js-sdk/tags) [다운로드](https://download.thinkingdata.cn/client/JavaScript/ta_js_sdk_v2.7.1.zip)',
+].join('\n');
+
+t('버전 비교', () => {
+  assert.strictEqual(w.compareVersions('1.5.0', '1.3.0'), 1);
+  assert.strictEqual(w.compareVersions('1.3.0', '1.3.0'), 0);
+  assert.strictEqual(w.compareVersions('1.10.0', '1.9.9'), 1);
+  assert.strictEqual(w.compareVersions('2.0.0', '10.0.0'), -1);
+});
+
+t('문서에서 최신 버전 읽기: 중국어 쪽, 다운로드 링크도', () => {
+  const r = w.parseDocVersion(ZH_STRATEGY, 'strategy');
+  assert.strictEqual(r.version, '1.5.0');
+  assert.strictEqual(r.zipUrl, 'https://download.thinkingdata.cn/client/MPMG/web_td_strategy_v1.5.0.zip');
+});
+
+t('문서에서 최신 버전 읽기: 한국어 쪽(콜론이 굵게 안)', () => {
+  assert.strictEqual(w.parseDocVersion(KO_ANALYTICS, 'analytics').version, '2.7.1');
+});
+
+t('문서에 [최신 버전] 줄이 없으면 그 모듈의 다운로드 파일 이름으로', () => {
+  const md = '[下载](https://download.thinkingdata.cn/client/MPMG/web_td_remote_config_v1.3.3.zip)';
+  assert.strictEqual(w.parseDocVersion(md, 'remoteconfig').version, '1.3.3');
+});
+
+t('다른 모듈의 파일 이름은 버전으로 읽지 않는다', () => {
+  const md = '[下载](https://download.thinkingdata.cn/client/MPMG/web_td_strategy_v1.5.0.zip)';
+  assert.strictEqual(w.parseDocVersion(md, 'experiment'), null);
+});
+
+t('읽을 것이 없으면 null', () => {
+  assert.strictEqual(w.parseDocVersion('# 페이지가 바뀜', 'strategy'), null);
+});
+
+t('지금 template.tpl 에서 분석 SDK 주소와 모듈 버전 읽기', () => {
+  const tpl = fs.readFileSync(path.join(__dirname, '..', 'template.tpl'), 'utf8');
+  const v = w.parseTemplateVersions(tpl);
+  assert.strictEqual(v.sdkUrl, 'https://cdn.jsdelivr.net/npm/thinkingdata-browser');
+  assert.deepStrictEqual(Object.keys(v.modules).sort(), ['experiment', 'remoteconfig', 'strategy']);
+  for (const k of Object.keys(v.modules)) assert.match(v.modules[k], /^\d+\.\d+\.\d+$/);
+});
+
+t('모듈: 문서가 더 새 버전이면 알림 하나, 같거나 낮으면 없음', () => {
+  const docs = { strategy: { version: '1.5.0', zipUrl: 'z1' }, experiment: { version: '1.0.0', zipUrl: 'z2' }, remoteconfig: { version: '1.2.0', zipUrl: 'z3' } };
+  const f = w.moduleFindings({ strategy: '1.3.0', experiment: '1.0.0', remoteconfig: '1.3.0' }, docs);
+  assert.strictEqual(f.length, 1);
+  assert.strictEqual(f[0].title, '웹 SDK 새 버전: strategy 1.5.0 (템플릿은 1.3.0)');
+  assert.match(f[0].body, /z1/);
+});
+
+t('모듈: 문서를 못 읽으면 따로 알림(제목은 매번 같게)', () => {
+  const f = w.moduleFindings({ strategy: '1.3.0', experiment: '1.0.0', remoteconfig: '1.3.0' }, { strategy: null, experiment: { version: '1.0.0' }, remoteconfig: { version: '1.3.0' } });
+  assert.strictEqual(f.length, 1);
+  assert.strictEqual(f[0].title, 'SDK 버전 점검: 문서에서 strategy 버전을 못 읽음');
+});
+
+t('분석 SDK: jsdelivr 가 내주는 버전이 시험한 버전과 다를 때만 바뀜', () => {
+  assert.strictEqual(w.analyticsState('2.7.1', '2.7.1').changed, false);
+  assert.strictEqual(w.analyticsState('2.8.0', '2.7.1').changed, true);
+  assert.strictEqual(w.analyticsState(null, '2.7.1').changed, false);
+});
+
+t('분석 SDK: 버전을 모르면 알림', () => {
+  assert.strictEqual(w.analyticsUnknownFinding(null).title, 'SDK 버전 점검: jsdelivr 에서 분석 SDK 버전을 못 읽음');
+  assert.strictEqual(w.analyticsUnknownFinding('2.7.1'), null);
+});
+
+t('분석 SDK 시험 결과 알림: 통과·실패 제목과 로그', () => {
+  const ok = w.analyticsFinding({ served: '2.8.0', tested: '2.7.1', docs: '2.8.0' }, 0, 'ALL PASS');
+  assert.strictEqual(ok.title, '분석 SDK 2.8.0 로 템플릿 시험 통과');
+  assert.match(ok.body, /tests\/sdk-tested\.json/);
+  const bad = w.analyticsFinding({ served: '2.8.0', tested: '2.7.1', docs: '2.8.0' }, 1, 'FAIL  S1 무엇\n1 FAILED');
+  assert.strictEqual(bad.title, '분석 SDK 2.8.0 에서 템플릿 시험 실패');
+  assert.match(bad.body, /FAIL {2}S1/);
+});
+
+t('알림 파일 쓰기: 번호 순서대로 N.title · N.md', () => {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sdkw-'));
+  w.writeFindings(dir, [{ title: 'a', body: 'A' }]);
+  w.writeFindings(dir, [{ title: 'b', body: 'B' }]);
+  assert.deepStrictEqual(fs.readdirSync(dir).filter((n) => n.endsWith('.title')).sort(), ['1.title', '2.title']);
+  assert.strictEqual(fs.readFileSync(path.join(dir, '2.md'), 'utf8'), 'B');
+});
+
+t('시험한 분석 SDK 버전 파일', () => {
+  const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'sdk-tested.json'), 'utf8'));
+  assert.match(j['thinkingdata-browser'], /^\d+\.\d+\.\d+$/);
+});
+
+console.log(failures ? `\n${failures} FAILED` : '\nALL PASS');
+process.exit(failures ? 1 : 0);
