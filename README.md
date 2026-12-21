@@ -1,4 +1,4 @@
-# 🚀 Thinking Engine GTM Template — All-in-One Google Tag Manager tag template for the Thinking Engine JavaScript SDK
+# 🚀 ThinkingAI Agentic Engine Web SDK — All-in-One Google Tag Manager tag template for the Agentic Engine (formerly Thinking Engine) JavaScript SDK
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![GTM Template Gallery](https://img.shields.io/badge/GTM-Template%20Gallery-4285f4.svg)](https://tagmanager.google.com/gallery/)
@@ -26,7 +26,7 @@ Instead of separate initialization and event tags, one template covers SDK initi
 No build step — `template.tpl` itself is the deliverable. Browser tests: `tests/browser-harness.js` (how to run: file header).
 
 1. **Import the template** — GTM → **Templates** → **Tag Templates** → **New** → **Import** → select `template.tpl` → **Save**.
-2. **Create the initialization tag** — new tag with the imported template (shown in GTM as **Agentic Engine 웹 SDK**), tag type **🚀 초기화 (init)**:
+2. **Create the initialization tag** — new tag with the imported template (shown in GTM as **ThinkingAI Agentic Engine Web SDK**), tag type **🚀 초기화 (init)**:
    - **App ID** (required): the project's `APP_ID` (not the numeric project ID). Console: settings (gear icon, top right) → 프로젝트 관리 → 연동 설정
    - **Server URL** (required): the project's data receiving URL, on the same page under 데이터 수집 주소 (use the public address). The default is one specific receiver, so change it if your project's address is different. A trailing `/sync_js` is optional: the SDK keeps only the scheme and host and adds the path itself
    - **Instance Name**: SDK instance name (default `ta`)
