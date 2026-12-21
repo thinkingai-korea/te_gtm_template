@@ -199,6 +199,31 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
     const ah = findParam(params, 'appId').help;
     check('S0 App ID 도움말이 [연동 설정]의 APP_ID 를 가리킴', ah.includes('연동 설정') && ah.includes('APP_ID'), ah);
   }
+  // S27: GTM 커뮤니티 템플릿 갤러리 조건(2026-12-21 developers.google.com/tag-platform/tag-manager/templates/gallery · /style 확인).
+  // INFO 의 categories 는 정해진 값 1~3개, 아이콘은 정사각형 48~96px·50KB 미만, metadata.yaml 맨 위 sha 는 게시할 template.tpl 이 든 커밋(브랜치 이름 안 됨).
+  {
+    const info = JSON.parse(section('INFO'));
+    const ALLOWED = ['ADVERTISING', 'AFFILIATE_MARKETING', 'ANALYTICS', 'ATTRIBUTION', 'CHAT', 'CONVERSIONS', 'DATA_WAREHOUSING',
+      'EMAIL_MARKETING', 'EXPERIMENTATION', 'HEAT_MAP', 'LEAD_GENERATION', 'MARKETING', 'PERSONALIZATION', 'REMARKETING', 'SALES',
+      'SESSION_RECORDING', 'SOCIAL', 'SURVEY', 'TAG_MANAGEMENT', 'UTILITY'];
+    const cats = info.categories || [];
+    check('S27 갤러리 분류(categories) 1~3개, 정해진 값만', cats.length >= 1 && cats.length <= 3 && cats.every((c) => ALLOWED.includes(c)), JSON.stringify(cats));
+    const m = /^data:image\/png;base64,(.+)$/.exec((info.brand && info.brand.thumbnail) || '');
+    const png = m ? Buffer.from(m[1], 'base64') : Buffer.alloc(0);
+    const isPng = png.length > 24 && png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const w = isPng ? png.readUInt32BE(16) : 0;
+    const h = isPng ? png.readUInt32BE(20) : 0;
+    check('S27 아이콘이 정사각형 48~96px, 50KB 미만 PNG', w === h && w >= 48 && w <= 96 && png.length < 50 * 1024, `${w}x${h} ${png.length}B`);
+    const repo = require('path').dirname(require('path').resolve(TPL));
+    const meta = fs.readFileSync(require('path').join(repo, 'metadata.yaml'), 'utf8');
+    const sha = (/^\s*-\s*sha:\s*"?([^"\s#]+)"?/m.exec(meta) || [])[1] || '';
+    // 그 커밋의 template.tpl 이 지금 시험하는 파일과 같아야 한다(2026-12-21 새 눈 검토: 묵은 커밋 번호도 통과하던 것).
+    // 그래서 template.tpl 을 고치면 이 검사는 실패한다 → template.tpl 을 커밋하고 그 번호로 metadata.yaml 을 따로 커밋한 뒤 통과한다.
+    const git = (...a) => { try { return require('child_process').execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
+    const published = /^[0-9a-f]{40}$/.test(sha) ? git('rev-parse', sha + ':template.tpl') : '';
+    const current = git('hash-object', require('path').resolve(TPL));
+    check('S27 metadata.yaml 맨 위 sha 의 template.tpl 이 지금 template.tpl 과 같음', published !== '' && published === current, `${sha} ${published.slice(0, 8)} vs ${current.slice(0, 8)}`);
+  }
   await new Promise((r) => server.listen(18090, r));
   const browser = await chromium.launch({ executablePath: CHROME });
   try {
