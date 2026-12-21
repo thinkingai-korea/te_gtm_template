@@ -92,6 +92,13 @@ t('분석 SDK 시험 결과 알림: 통과·실패 제목과 로그', () => {
   assert.match(bad.body, /FAIL {2}S1/);
 });
 
+t('분석 SDK 시험 실패 알림: 로그 끝보다 앞에 있는 FAIL 줄도 본문에', () => {
+  // 2026-12-21 PR #7 첫 실행: 84개 중 1개 실패인데 끝 30줄이 모두 PASS 라 어느 시험인지 안 보였다
+  const log = ['PASS  S0 a', 'FAIL  S5 앞쪽 실패  — x', ...Array.from({ length: 60 }, (_, i) => `PASS  S9 뒤 ${i}`), '', '1 FAILED'].join('\n');
+  const bad = w.analyticsFinding({ served: '2.8.0', tested: '2.7.1', docs: '2.8.0' }, 1, log);
+  assert.match(bad.body, /FAIL {2}S5 앞쪽 실패/);
+});
+
 t('알림 파일 쓰기: 번호 순서대로 N.title · N.md', () => {
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sdkw-'));
   w.writeFindings(dir, [{ title: 'a', body: 'A' }]);

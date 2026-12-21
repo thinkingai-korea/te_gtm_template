@@ -55,6 +55,7 @@ jobs:
           node tests/browser-harness.js template.tpl "$(command -v google-chrome)" > harness.log 2>&1
           code=$?
           echo "exit=$code" >> "$GITHUB_OUTPUT"
+          grep -E '^FAIL' harness.log || true
           tail -n 30 harness.log
           node tests/sdk-watch.js analytics "$code" harness.log sdk-watch-out
 

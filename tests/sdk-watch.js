@@ -106,7 +106,9 @@ function analyticsUnknownFinding(served) {
 
 function analyticsFinding(state, exitCode, log) {
   const ok = String(exitCode) === '0';
-  const tail = String(log || '').trim().split('\n').slice(-40).join('\n');
+  const all = String(log || '').trim().split('\n');
+  const failed = all.filter((l) => /^FAIL\b/.test(l));
+  const tail = all.slice(-40).join('\n');
   const lines = [
     `jsdelivr 가 템플릿 기본 주소로 내주는 분석 SDK 가 ${state.served} 입니다(마지막으로 시험한 버전 ${state.tested}, 본사 문서 최신 ${state.docs || '알 수 없음'}).`,
     '고객 사이트도 같은 주소를 쓰므로 이미 이 버전을 받고 있습니다.',
@@ -115,6 +117,8 @@ function analyticsFinding(state, exitCode, log) {
       ? `템플릿 시험(\`tests/browser-harness.js\`)이 모두 통과했습니다. \`tests/sdk-tested.json\` 을 ${state.served} 로 바꾸면 이 점검이 다음 버전까지 조용해집니다.`
       : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 템플릿 권한(inject_script)은 버전 없는 기본 주소만 허용하므로, 이전 버전으로 고정하려면 템플릿의 기본 주소와 권한을 함께 바꿔 새 버전을 내야 합니다.',
     '',
+    ...(failed.length ? ['실패한 시험', '```', ...failed, '```', ''] : []),
+    '로그 끝',
     '```',
     tail,
     '```',
