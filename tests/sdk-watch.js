@@ -119,6 +119,20 @@ function analyticsNewVersionFinding(state) {
   };
 }
 
+// 주소를 고정한 뒤로 새 버전을 알 곳은 본사 문서뿐이다. 문서를 못 읽으면 조용히 지나가지 않고 알린다
+function analyticsDocsUnknownFinding(doc) {
+  if (doc && doc.version) return null;
+  return {
+    title: 'SDK 버전 점검: 문서에서 analytics 버전을 못 읽음',
+    dedupe: 'open',
+    body: [
+      `본사 문서 ${DOCS_PAGE}${SDKS.analytics.code} 에서 분석 SDK 버전을 읽지 못해 새 버전이 나왔는지 알 수 없습니다.`,
+      `이유: ${doc && doc.error ? doc.error : '문서는 받았지만 [최신 버전] 줄과 다운로드 링크가 없음'}`,
+      '네트워크 오류면 다음 주 점검에서 다시 봅니다. 문서 모양이 바뀌었으면 `tests/sdk-watch.js` 의 읽는 방법을 고쳐 주세요. 이 이슈를 닫은 뒤에도 계속 못 읽으면 새 이슈가 생깁니다.',
+    ].join('\n\n'),
+  };
+}
+
 function analyticsUnknownFinding(served, reason) {
   if (served) return null;
   return {
@@ -142,7 +156,7 @@ function analyticsFinding(state, exitCode, log) {
     '',
     ok
       ? `템플릿 시험(\`tests/browser-harness.js\`)이 모두 통과했습니다. \`tests/sdk-tested.json\` 을 ${state.served} 로 바꾸면 이 점검이 다음 버전까지 조용해집니다.`
-      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 급히 이전 버전으로 돌려야 하면 그 버전 파일을 회사 서버 `https://sdk.apps.thinkingai.io/web/` 아래에 올리고, 초기화 태그의 [📦 SDK CDN URL] 칸을 그 주소로 바꾸면 됩니다(이 주소는 템플릿 권한 안이라 템플릿을 고치지 않아도 됩니다). jsdelivr 의 버전 고정 주소(`@x.y.z`)는 권한 밖이라 쓸 수 없습니다.',
+      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 급히 이전 버전으로 돌려야 하면 그 버전 파일을 회사 서버 `https://sdk.apps.thinkingai.io/web/` 아래에 올리고, 초기화 태그의 [📦 SDK CDN URL] 칸을 그 주소로 바꾸면 됩니다(이 주소는 템플릿 권한 안이라 템플릿을 고치지 않아도 됩니다). jsdelivr 주소는 템플릿에 고정한 주소 말고는 권한 밖이라 쓸 수 없습니다.',
     '',
     ...(failed.length ? ['실패한 시험', '```', ...failed, '```', ''] : []),
     '로그 끝',
@@ -211,6 +225,8 @@ async function check(outDir) {
   const findings = moduleFindings(v.modules, docs);
   const unknown = analyticsUnknownFinding(served, sv.error);
   if (unknown) findings.push(unknown);
+  const docsUnknown = analyticsDocsUnknownFinding(docs.analytics);
+  if (docsUnknown) findings.push(docsUnknown);
   const newer = analyticsNewVersionFinding(a);
   if (newer) findings.push(newer);
   writeFindings(outDir, findings);
@@ -228,7 +244,7 @@ function analytics(exitCode, logFile, outDir) {
   writeFindings(outDir, [analyticsFinding(state, exitCode, log)]);
 }
 
-module.exports = { compareVersions, parseDocVersion, parseTemplateVersions, moduleFindings, analyticsState, analyticsNewVersionFinding, analyticsUnknownFinding, analyticsFinding, writeFindings };
+module.exports = { compareVersions, parseDocVersion, parseTemplateVersions, moduleFindings, analyticsState, analyticsNewVersionFinding, analyticsDocsUnknownFinding, analyticsUnknownFinding, analyticsFinding, writeFindings };
 
 if (require.main === module) {
   const [cmd, ...args] = process.argv.slice(2);

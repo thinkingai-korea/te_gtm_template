@@ -45,6 +45,7 @@ const queryPermission = require('queryPermission');
 
 const INSTANCE_NAME_DEFAULT = 'ta';
 const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js';
+const SDK_URL_LEGACY = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
 const SERVER_URL_DEFAULT = 'https://receiver.test.invalid/sync_js';
 const LOG_PREFIX = '[TE module probe] ';
 """ + sub_consts + consts + helpers + "\n// " + convert + "\n// " + queue + "\n// " + callers + "\n" + init_full + "\n" + modules + """

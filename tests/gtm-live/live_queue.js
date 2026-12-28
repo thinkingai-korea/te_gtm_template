@@ -30,7 +30,7 @@ const sentText = (urls) => urls.map((u) => { let out = u; try { for (const [, v]
         return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":0}' });
       });
       let sdkRequestedAt = 0;
-      await ctx.route('**/npm/thinkingdata-browser*', async (route) => {
+      await ctx.route('**/npm/thinkingdata-browser**', async (route) => {
         sdkRequestedAt = Date.now();
         if (delay) await new Promise((r) => setTimeout(r, delay));
         route.continue();
