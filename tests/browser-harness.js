@@ -21,6 +21,9 @@ const { chromium } = require('playwright-core');
 const fs = require('fs');
 const http = require('http');
 
+const SDK_URL_LEGACY = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser'; // v2.3.1 까지의 기본값. 이미 만든 태그에 저장돼 있다
+const SDK_URL_PINNED = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js';
+
 const TPL = process.argv[2];
 const CHROME = process.argv[3];
 const src = fs.readFileSync(TPL, 'utf8');
@@ -111,7 +114,7 @@ const server = http.createServer((req, res) => { res.setHeader('Content-Type', '
 
 const INIT = {
   tagType: 'init', appId: 'test_app_id', serverUrl: 'https://receiver.test.invalid/sync_js',
-  sdkUrl: 'https://cdn.jsdelivr.net/npm/thinkingdata-browser', instanceName: 'ta', enableLogging: true,
+  sdkUrl: SDK_URL_LEGACY, instanceName: 'ta', enableLogging: true,
 };
 
 let failures = 0;
@@ -138,8 +141,8 @@ async function newPage(browser, opts = {}) {
   if (opts.blockStrategy) await ctx.route('**/web/strategy/**', (route) => route.abort());
   if (opts.blockRemoteConfig) await ctx.route('**/web/remoteconfig/**', (route) => route.abort());
   // 분석 SDK 를 늦게·못 받게 해서 [SDK 를 받는 동안 이벤트 태그가 실행되는] 상황을 만든다
-  if (opts.delaySdk) await ctx.route('**/npm/thinkingdata-browser*', async (route) => { await new Promise((r) => setTimeout(r, opts.delaySdk)); route.continue(); });
-  if (opts.blockSdk) await ctx.route('**/npm/thinkingdata-browser*', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.abort(); });
+  if (opts.delaySdk) await ctx.route('**/npm/thinkingdata-browser**', async (route) => { await new Promise((r) => setTimeout(r, opts.delaySdk)); route.continue(); });
+  if (opts.blockSdk) await ctx.route('**/npm/thinkingdata-browser**', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.abort(); });
   const page = await ctx.newPage();
   const logs = [];
   page.on('console', (m) => logs.push(m.text()));
@@ -246,7 +249,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       check('S1 init 태그 성공', r === 'success', r);
       const inj = await injects(page);
       check('S1 불러온 순서 = 분석 → 구성 센터 → 실험 → 운영', JSON.stringify(inj) === JSON.stringify([
-        'https://cdn.jsdelivr.net/npm/thinkingdata-browser',
+        SDK_URL_PINNED,
         'https://sdk.apps.thinkingai.io/web/remoteconfig/1.3.0/tdremoteconfig.umd.min.js',
         'https://sdk.apps.thinkingai.io/web/experiment/1.0.0/tdexperiment.umd.min.js',
         'https://sdk.apps.thinkingai.io/web/strategy/1.3.0/tdstrategy.umd.min.js']), JSON.stringify(inj));
@@ -557,6 +560,16 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const r1 = await runWithin(page, { tagType: 'track', trackEventName: 'after_bad_url', instanceNameOther: 'ta', enableLogging: true });
       check('S26 권한 밖 SDK 주소 → init 실패, 받는 중 표시 안 켜짐, 뒤 이벤트 태그는 실패', r0 === 'failure' && loading !== true && r1 === 'failure', `${r0} ${loading} ${r1}`);
       check('S26 권한 오류 전에 미리 거름(queryPermission)', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
+      await ctx.close();
+    }
+    // S28: 분석 SDK 는 고정 주소로 받는다. 옛 기본 주소가 저장된 태그·빈 칸·새 기본값 모두 같고, SDK 가 실제로 초기화된다
+    //      (2026-12-25 장애: 버전 없는 주소가 CommonJS 파일을 내줘 window.thinkingdata 가 없는데 태그는 성공으로 끝났다)
+    for (const [label, sdkUrl] of [['옛 기본 주소가 저장된 태그', SDK_URL_LEGACY], ['빈 칸', ''], ['새 기본값', SDK_URL_PINNED]]) {
+      const { ctx, page, logs } = await newPage(browser);
+      const r = await run(page, { ...INIT, sdkUrl });
+      const appId = await page.evaluate(() => window.thinkingdata && window.thinkingdata.config && window.thinkingdata.config.appId);
+      const inj = await injects(page);
+      check(`S28 ${label} → 고정 주소로 받고 초기화됨`, r === 'success' && inj.length === 1 && inj[0] === SDK_URL_PINNED && appId === INIT.appId && !logs.some((l) => l.startsWith('PAGEERROR')), `${r} ${JSON.stringify(inj)} ${appId}`);
       await ctx.close();
     }
     // S20: 템플릿이 부르는 SDK 함수는 세 경로(ta · thinkingdata · 하위 인스턴스) 모두 실행 권한이 있고, 실제 SDK 에 있다

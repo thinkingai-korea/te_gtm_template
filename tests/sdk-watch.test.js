@@ -53,7 +53,7 @@ t('읽을 것이 없으면 null', () => {
 t('지금 template.tpl 에서 분석 SDK 주소와 모듈 버전 읽기', () => {
   const tpl = fs.readFileSync(path.join(__dirname, '..', 'template.tpl'), 'utf8');
   const v = w.parseTemplateVersions(tpl);
-  assert.strictEqual(v.sdkUrl, 'https://cdn.jsdelivr.net/npm/thinkingdata-browser');
+  assert.match(v.sdkUrl, /^https:\/\/cdn\.jsdelivr\.net\/npm\/thinkingdata-browser@\d+\.\d+\.\d+\/thinkingdata\.umd\.min\.js$/);
   assert.deepStrictEqual(Object.keys(v.modules).sort(), ['experiment', 'remoteconfig', 'strategy']);
   for (const k of Object.keys(v.modules)) assert.match(v.modules[k], /^\d+\.\d+\.\d+$/);
 });
@@ -72,7 +72,14 @@ t('모듈: 문서를 못 읽으면 따로 알림(제목은 매번 같게)', () =
   assert.strictEqual(f[0].title, 'SDK 버전 점검: 문서에서 strategy 버전을 못 읽음');
 });
 
-t('분석 SDK: jsdelivr 가 내주는 버전이 시험한 버전과 다를 때만 바뀜', () => {
+t('분석 SDK: 문서가 고정 버전보다 새 버전일 때만 알림', () => {
+  assert.strictEqual(w.analyticsNewVersionFinding({ served: '2.7.2', docs: '2.7.3' }).title, '분석 SDK 새 버전: 2.7.3 (템플릿은 2.7.2)');
+  assert.strictEqual(w.analyticsNewVersionFinding({ served: '2.7.2', docs: '2.7.2' }), null);
+  assert.strictEqual(w.analyticsNewVersionFinding({ served: '2.7.2', docs: '2.7.1' }), null);
+  assert.strictEqual(w.analyticsNewVersionFinding({ served: '2.7.2', docs: null }), null);
+});
+
+t('분석 SDK: 템플릿이 불러오는 버전이 시험한 버전과 다를 때만 바뀜', () => {
   assert.strictEqual(w.analyticsState('2.7.1', '2.7.1').changed, false);
   assert.strictEqual(w.analyticsState('2.8.0', '2.7.1').changed, true);
   assert.strictEqual(w.analyticsState(null, '2.7.1').changed, false);
