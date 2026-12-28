@@ -1,14 +1,14 @@
 homepage: "https://thinkingai.io"
 documentation: "https://docs.apps.thinkingai.io/?code=ext_gtm"
 versions:
-  - sha: fcf37514a20cef3d25f851e3ca032c8c5d7d710f
+  - sha: d4dc8de2e41d8b5cd14bdab4ef2c0d24f63536c9
     changeNotes: |
       ## 🚀 ThinkingAI Agentic Engine Web SDK v2.4.0
 
       ### 🆕 v2.4.0
       - **Engage & experiment modules load from the official npm packages**: remote config (thinkingdata-rcc 1.3.5, was 1.3.0), A/B experiments (thinkingdata-experiment 1.1.1, was 1.0.0) and client-triggered engage tasks (thinkingdata-strategy 1.5.3, was 1.3.0) now come from jsdelivr, pinned to an exact version and file.
-      - **Web in-app messages are shown by the SDK**: turning on the engage module also loads thinkingdata-content-ui 1.0.2. The popup, its shown and button-click records and the don't-show-again-today option are handled by the SDK. These tasks no longer push te_strategy_trigger; if one of your tags renders te_strategy.content.inAppMessage, it no longer runs for them. Client-channel tasks still arrive as te_strategy_trigger.
-      - If only the popup file fails to load, te_module_error (module TDContentUI) is pushed and client-channel tasks keep working.
+      - **In-app messages (client channels made with 기존 편집) are shown by the SDK**: turning on the engage module also loads thinkingdata-content-ui 1.0.2. The popup, its shown and button-click records and the don't-show-again-today option are handled by the SDK. These tasks no longer push te_strategy_trigger; if one of your tags renders te_strategy.content.inAppMessage, it no longer runs for them. Tasks on client channels made with 사용자 지정 편집 still arrive as te_strategy_trigger.
+      - If only the popup file fails to load, te_module_error (module TDContentUI) is pushed and 사용자 지정 편집 channels keep working.
       - **Experiment values after login / logout / setDistinctId**: the template now waits half a second before calling TDExperiment.fetch(), because the new remote config SDK drops requests made while it is switching accounts and the values would stay on the previous user's.
       - If the user changes while the first experiment values are being fetched, te_experiment_error is pushed with message "account changed" (before, te_experiment_ready was pushed with the previous user's values).
       - Permission change: inject_script allows the four pinned jsdelivr URLs.

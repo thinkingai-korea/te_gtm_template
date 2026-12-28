@@ -561,7 +561,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK, 팝업 SDK, 운영 SDK를 https://cdn.jsdelivr.net 에서 불러옵니다.\u003cbr\u003e🪟 웹 앱 내 메시지 작업은 SDK 가 팝업을 직접 띄우고 노출과 버튼 클릭도 기록합니다. dataLayer 이벤트는 오지 않습니다.\u003cbr\u003e✅ 클라이언트 채널 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다. 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 채널의 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK, 팝업 SDK, 운영 SDK를 https://cdn.jsdelivr.net 에서 불러옵니다.\u003cbr\u003e🪟 [기존 편집]으로 만든 클라이언트 채널(앱 내 메시지)은 SDK 가 팝업을 직접 띄우고 노출과 버튼 클릭도 기록합니다. dataLayer 이벤트는 오지 않습니다.\u003cbr\u003e✅ [사용자 지정 편집]으로 만든 클라이언트 채널의 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다. 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 [사용자 지정 편집] 채널에서 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
           },
           {
             "type": "CHECKBOX",
@@ -2065,7 +2065,7 @@ function startStrategyModule(enabled, serverUrl, dataLayerPush, next) {
     return;
   }
   // 앱 내 메시지는 운영 SDK 가 window.TDContentUI 로 그린다. 없으면 팝업이 안 떠도 발송 성공과 빈도 제한이 먼저 기록되므로
-  // 운영 SDK 보다 앞서 불러온다. 이 파일만 못 받으면 te_module_error 로 알리고 운영 SDK 는 붙인다(클라이언트 채널은 이 파일이 필요 없다).
+  // 운영 SDK 보다 앞서 불러온다. 이 파일만 못 받으면 te_module_error 로 알리고 운영 SDK 는 붙인다([사용자 지정 편집] 채널은 이 파일이 필요 없다).
   loadModuleScript(CONTENT_UI_URL, 'TDContentUI', dataLayerPush, function() {
     attachStrategy(serverUrl, dataLayerPush, next);
   });

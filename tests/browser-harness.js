@@ -154,7 +154,7 @@ function strategyTask(taskId, eventName, channel, content) {
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const popupTask = (eventName) => strategyTask('popup', eventName, { channelType: 3, channelMsgType: 'in_app' }, {
   inAppMessage: JSON.stringify({ template: { id: 'image_text', version: 1 }, layout: 'modal', data: { title: '시험 팝업', body: '본문', image: { url: 'https://receiver.test.invalid/pixel.png' } } }) });
-const customTask = (eventName) => strategyTask('custom', eventName, { channelType: 4, channelMsgType: 'client' }, { title: '직접 그리기' });
+const customTask = (eventName) => strategyTask('custom', eventName, { channelType: 3, channelMsgType: 'popup' }, { title: '직접 그리기' });
 
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext();
