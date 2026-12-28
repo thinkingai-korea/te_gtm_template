@@ -122,7 +122,7 @@ dataLayer events pushed by the template:
 | `te_experiment_ready` | experiment values fetched | – |
 | `te_experiment_error` | the server answered HTTP 200 with an error code, a module file failed to load (`code: module_load_failed`), or the user changed (login, logout, guest ID) while the first values were being fetched (`message: account changed`, v2.4.0+). Not sent on HTTP errors (4xx/5xx), 5xx error codes, network errors or ad blockers | `te_experiment_error.code`, `.message` |
 | `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
-| `te_strategy_trigger` | a client-channel engage task was triggered. Web in-app messages don't send it: the SDK shows them itself (v2.4.0+) (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
+| `te_strategy_trigger` | an engage task on a 사용자 지정 편집 (custom) client channel was triggered. 기존 편집 channels (in-app messages) don't send it: the SDK shows them itself (v2.4.0+) (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
 | `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
 
 The events go to the default `dataLayer`. In a container with a renamed data layer, GTM triggers won't see them.
@@ -142,16 +142,18 @@ Variable:    Data Layer Variable  te_experiment.button_color
 Engage setup:
 ```
 Init tag:    ☑ 📣 운영 클라이언트 트리거 켜기
+             기존 편집 channel (in-app message): done, the SDK shows the popup and records it
+             사용자 지정 편집 channel: add the popup and receipt tags below
 Tag:         your popup tag (Custom HTML etc.)      trigger: Custom Event te_strategy_trigger   reads te_strategy.content
 Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_show    fire when the popup is shown   (실제 도달)
 Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_click   fire when its button is clicked (푸시 클릭)
 Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}   any trigger, before or after the init tag
 ```
-- **Web in-app messages** (v2.4.0+): the engage SDK draws the popup itself, records that it was shown and which button was clicked, and handles the popup's don't-show-again-today option. No tag is needed and no `te_strategy_trigger` is sent. Until v2.3.2 these tasks came through `te_strategy_trigger` and nothing was drawn, so before updating, check whether a tag of yours renders `te_strategy.content.inAppMessage`: it no longer runs for these tasks. One popup shows at a time (the SDK's default `popupStrategy: 'single'`): if another is triggered while one is open, it is recorded as delivered but never shown.
-- **Client channels**: the template only hands the task result to the dataLayer and rendering is up to your tag, including channels made with 기존 편집 (in-app message layouts), whose layout arrives as JSON in `content`.
-- If only the popup file fails to load, `te_module_error` (`module: TDContentUI`) is sent and client channels keep working. In-app messages triggered on that page are recorded as delivered but not shown.
+- **Client channels made with 기존 편집** (in-app messages, v2.4.0+): the engage SDK draws the popup itself, records that it was shown and which button was clicked, and handles the popup's don't-show-again-today option. No tag is needed and no `te_strategy_trigger` is sent. Until v2.3.2 these tasks came through `te_strategy_trigger` and nothing was drawn, so before updating, check whether a tag of yours renders `te_strategy.content.inAppMessage`: it no longer runs for these tasks. One popup shows at a time (the SDK's default `popupStrategy: 'single'`): if another is triggered while one is open, it is recorded as delivered but never shown.
+- **Client channels made with 사용자 지정 편집**: the template only hands the task result to the dataLayer and rendering is up to your tag.
+- If only the popup file fails to load, `te_module_error` (`module: TDContentUI`) is sent and 사용자 지정 편집 channels keep working. In-app messages triggered on that page are recorded as delivered but not shown.
 - The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it.
-- **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** uses the same event name and properties fields as **📊 기본 이벤트 전송**. It sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
+- **Delivery funnel**: with 도달 퍼널 설정 on, 기존 편집 channels need no tag (the SDK records the popup and the button chosen in the channel). For 사용자 지정 편집 channels the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** uses the same event name and properties fields as **📊 기본 이벤트 전송**. It sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
 - **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. A row with an empty value cell removes that param. A row whose variable has no value yet (undefined) is skipped, so a value set on an earlier page stays. If a name appears twice, the last row wins. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
 - **🧪 운영 테스트 발송 받기** receives test sends from the engage module (test device required). Turn it off before publishing.
 
