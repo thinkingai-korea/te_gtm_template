@@ -1,9 +1,18 @@
 homepage: "https://thinkingai.io"
 documentation: "https://docs.apps.thinkingai.io/?code=ext_gtm"
 versions:
-  - sha: 49e3527c4965e1dce52a2bcfba3006c690e07e8c
+  - sha: fcf37514a20cef3d25f851e3ca032c8c5d7d710f
     changeNotes: |
-      ## 🚀 ThinkingAI Agentic Engine Web SDK v2.3.2
+      ## 🚀 ThinkingAI Agentic Engine Web SDK v2.4.0
+
+      ### 🆕 v2.4.0
+      - **Engage & experiment modules load from the official npm packages**: remote config (thinkingdata-rcc 1.3.5, was 1.3.0), A/B experiments (thinkingdata-experiment 1.1.1, was 1.0.0) and client-triggered engage tasks (thinkingdata-strategy 1.5.3, was 1.3.0) now come from jsdelivr, pinned to an exact version and file.
+      - **Web in-app messages are shown by the SDK**: turning on the engage module also loads thinkingdata-content-ui 1.0.2. The popup, its shown and button-click records and the don't-show-again-today option are handled by the SDK. These tasks no longer push te_strategy_trigger; if one of your tags renders te_strategy.content.inAppMessage, it no longer runs for them. Client-channel tasks still arrive as te_strategy_trigger.
+      - If only the popup file fails to load, te_module_error (module TDContentUI) is pushed and client-channel tasks keep working.
+      - **Experiment values after login / logout / setDistinctId**: the template now waits half a second before calling TDExperiment.fetch(), because the new remote config SDK drops requests made while it is switching accounts and the values would stay on the previous user's.
+      - If the user changes while the first experiment values are being fetched, te_experiment_error is pushed with message "account changed" (before, te_experiment_ready was pushed with the previous user's values).
+      - Permission change: inject_script allows the four pinned jsdelivr URLs.
+      - The modules are off by default. Tags that don't use them behave the same.
 
       ### 🐛 v2.3.2
       - **Analytics SDK no longer breaks when the npm package changes its default file**: the init tag loaded the unversioned jsdelivr URL, and since thinkingdata-browser 2.7.2 (2026-12-25) that URL serves a CommonJS file, so the SDK was not initialized in browsers ("module is not defined") while the init tag still reported success. The template now loads the pinned browser file thinkingdata-browser@2.7.2/thinkingdata.umd.min.js.

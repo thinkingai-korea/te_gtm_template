@@ -47,8 +47,8 @@ const check = (n, c, d) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${d ? '  �
     const wait = (ev, ms = 20000) => page.waitForFunction((e) => (window.dataLayer || []).some((x) => x && (x.value || x).event === e), ev, { timeout: ms }).then(() => true, () => false);
 
     check('게시 버전의 init 태그 실행(te_probe_init_done)', await wait('te_probe_init_done'));
-    const mods = scripts.filter((u) => u.includes('sdk.apps.thinkingai.io') || u.includes('thinkingdata-browser'));
-    check('불러온 순서 = 분석 → 구성 센터 → 실험 → 운영', mods.length === 4 && mods[1].includes('/remoteconfig/') && mods[2].includes('/experiment/') && mods[3].includes('/strategy/'), JSON.stringify(mods));
+    const mods = scripts.filter((u) => u.includes('cdn.jsdelivr.net/npm/thinkingdata-'));
+    check('불러온 순서 = 분석 → 구성 센터 → 실험 → 팝업 → 운영', mods.length === 5 && mods[1].includes('/thinkingdata-rcc@') && mods[2].includes('/thinkingdata-experiment@') && mods[3].includes('/thinkingdata-content-ui@') && mods[4].includes('/thinkingdata-strategy@'), JSON.stringify(mods));
     const cfgInfo = await page.evaluate(() => {
       const e = window.__cfg.TDExperiment, s = window.__cfg.TDStrategy;
       return { hookErr: window.__hookErr || null,
