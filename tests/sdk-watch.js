@@ -1,4 +1,4 @@
-// SDK 새 버전 점검. GitHub Actions(.github/workflows/sdk-watch.yml)가 매주 부른다.
+// SDK 새 버전 점검. GitHub Actions(.github/workflows/sdk-watch.yml)가 매일 부른다.
 //
 // 왜(2026-12-21):
 // - 템플릿은 분석 SDK 를 버전 고정 jsdelivr 주소로 불러온다(2026-12-28 부터. 버전 없는 주소는 2.7.2 에서 깨졌다).

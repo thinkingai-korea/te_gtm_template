@@ -1,4 +1,5 @@
-# SDK new version watch (weekly, Monday 10:00 KST)
+# SDK new version watch (daily, 10:17 KST)
+# Not on the hour: GitHub may delay or drop scheduled runs at the start of an hour, and the first weekly run (2026-12-28 10:00 KST) had not started five hours later.
 # - Analytics SDK: the template pins a version on jsdelivr. When the official docs list a newer version, open an issue.
 #   When the pinned version differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
 # - Engage (TDStrategy) / A/B experiment (TDExperiment) / remote config (TDRemoteConfig) web SDKs are pinned on sdk.apps.thinkingai.io.
@@ -11,7 +12,7 @@ name: SDK version watch
 
 on:
   schedule:
-    - cron: '0 1 * * 1'
+    - cron: '17 1 * * *'
   workflow_dispatch:
   pull_request:
     paths:
