@@ -2,10 +2,10 @@
 # Not on the hour: GitHub may delay or drop scheduled runs at the start of an hour, and the first weekly run (2026-12-28 10:00 KST) had not started five hours later.
 # - Analytics SDK: the template pins a version on jsdelivr. When the official docs list a newer version, open an issue.
 #   When the pinned version differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
-# - Engage (TDStrategy) / A/B experiment (TDExperiment) / remote config (TDRemoteConfig) web SDKs are pinned on sdk.apps.thinkingai.io.
-#   When the official docs list a newer version, open an issue.
+# - Remote config (TDRemoteConfig) / A/B experiment (TDExperiment) / popup (TDContentUI) / engage (TDStrategy) web SDKs are pinned npm versions on jsdelivr.
+#   When npm has a newer version, open an issue.
 # New-version issues are not created again if one with the same title exists (open or closed). Read-failure issues are skipped only while one is open,
-# so a closed one comes back if the docs still cannot be read. Pull requests only run the checks and never open issues.
+# so a closed one comes back if the version still cannot be read. Pull requests only run the checks and never open issues.
 # Note: GitHub disables scheduled workflows in public repos after 60 days without repository activity; re-enable it in the Actions tab.
 # Logic and wording: tests/sdk-watch.js (tests: tests/sdk-watch.test.js)
 name: SDK version watch

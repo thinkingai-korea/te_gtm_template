@@ -14,15 +14,26 @@
 // - GTM 처럼 템플릿 권한(WEB_PERMISSIONS)을 검사한다: 권한에 없는 전역·스크립트 주소·데이터 영역 키를 쓰면 오류로 기록한다.
 // - createQueue('dataLayer') 로 보낸 값은 GTM 데이터 모델처럼 합쳐 두고 copyFromDataLayer 가 그것을 읽는다.
 //
-// - 분석 SDK 는 jsdelivr, 모듈 SDK 는 배포한 sdk.apps.thinkingai.io 에서 실제로 받는다.
+//   S29~S32 는 2026-12-28 운영 모듈을 npm 배포본으로 바꿀 때: 진짜 모양의 구성 센터 응답으로 실험 값 · 웹 팝업 · 클라이언트 채널을 끝까지 본다.
+//   S32 는 그때 찾은 것: 구성 센터 SDK 1.3.3 부터 로그인 직후의 다시 받기가 'account changed' 로 버려져 실험 값이 앞 유저 것으로 남는다.
+//
+// - 분석 SDK 와 모듈 SDK(구성 센터 · 실험 · 팝업 Content UI · 운영)는 jsdelivr(npm)에서 실제로 받는다.
 // - 수집 서버는 가짜 도메인(receiver.test.invalid)으로 두고 모두 가로챈다 — 실제 수집 서버로 아무것도 나가지 않는다.
 // - 한계: GTM 이 샌드박스 함수를 페이지로 넘길 때의 변환은 흉내 내지 못한다(실제 GTM 시험이 따로 필요).
 const { chromium } = require('playwright-core');
 const fs = require('fs');
 const http = require('http');
+const zlib = require('zlib');
 
 const SDK_URL_LEGACY = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser'; // v2.3.1 까지의 기본값. 이미 만든 태그에 저장돼 있다
 const SDK_URL_PINNED = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js';
+
+const MODULE_URLS = {
+  remoteConfig: 'https://cdn.jsdelivr.net/npm/thinkingdata-rcc@1.3.5/web/index.umd.js',
+  experiment: 'https://cdn.jsdelivr.net/npm/thinkingdata-experiment@1.1.1/web/index.umd.js',
+  contentUi: 'https://cdn.jsdelivr.net/npm/thinkingdata-content-ui@1.0.2/td-content-ui.umd.min.js',
+  strategy: 'https://cdn.jsdelivr.net/npm/thinkingdata-strategy@1.5.3/web/index.umd.js',
+};
 
 const TPL = process.argv[2];
 const CHROME = process.argv[3];
@@ -64,6 +75,8 @@ function __dlOk(key) { return __PERMS.dataLayer.some((p) => (p.endsWith('.*') ? 
 function __isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 // GTM 데이터 모델처럼 객체는 재귀로 합치고, 그 밖의 값(null 포함)은 덮어쓴다
 function __merge(dst, src) { for (const k of Object.keys(src)) { if (__isObj(src[k]) && __isObj(dst[k])) __merge(dst[k], src[k]); else dst[k] = __isObj(src[k]) ? JSON.parse(JSON.stringify(src[k])) : src[k]; } }
+// GTM 과 같게: 클래스로 만든 객체는 템플릿으로 넘어오지 않고 undefined 가 된다(2026-12-28 실제 gtm.js 로 확인). TDExperiment.fetch() 가 그렇다
+function __gtmValue(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype ? undefined : v; }
 const __storage = {};
 const __scriptCache = {};
 window.__initConfigs = {};
@@ -85,10 +98,12 @@ function __require(name) {
       s.onerror = () => { c.state = 'failed'; c.waiters.forEach((w) => w[1]()); };
       document.head.appendChild(s);
     };
-    case 'callInWindow': return (p, ...args) => { __need(p, 'x'); __calls.push(['call', p]); __callArgs.push([p, args]); if (p === 'TDExperiment.init' || p === 'TDStrategy.init') window.__initConfigs[p] = args[0]; const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return fn.apply(obj, args); };
+    case 'callInWindow': return (p, ...args) => { __need(p, 'x'); __calls.push(['call', p]); __callArgs.push([p, args]); if (p === 'TDExperiment.init' || p === 'TDStrategy.init') window.__initConfigs[p] = args[0]; const [obj, k] = __resolve(p); const fn = obj == null ? undefined : obj[k]; if (typeof fn !== 'function') { __calls.push(['call-missing', p]); return undefined; } return __gtmValue(fn.apply(obj, args)); };
     case 'copyFromWindow': return (p) => { __need(p, 'r'); return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), window); };
     case 'setInWindow': return (p, v, override) => { __need(p, 'w'); const [obj, k] = __resolve(p); if (obj == null) return false; if (override || obj[k] === undefined) { obj[k] = v; return true; } return false; };
     case 'logToConsole': return (...a) => console.log(...a);
+    case 'callLater': return (fn) => { setTimeout(fn, 0); };
+    case 'getTimestampMillis': return () => Date.now();
     case 'makeNumber': return (v) => Number(v);
     case 'templateStorage': return { getItem: (k) => __storage[k], setItem: (k, v) => { __storage[k] = v; }, removeItem: (k) => { delete __storage[k]; } };
     case 'getUrl': return () => location.href;
@@ -123,23 +138,51 @@ function check(name, cond, detail) {
   if (!cond) failures++;
 }
 
+// 구성 센터 응답 만들기: SDK 는 data 를 base64 → gzip → JSON 순서로 푼다(서명 머리글이 없으면 검사를 건너뛴다)
+const packConfig = (config) => zlib.gzipSync(Buffer.from(JSON.stringify({ config, type: {}, templateInfo: { activationStrategy: 'immediately', expirationPeriod: 3600 } }))).toString('base64');
+// eventName 이 한 번 오면 트리거되는 클라이언트 트리거 작업(모양은 본사 TDStrategy-JS 저장소의 시험을 따랐다)
+function strategyTask(taskId, eventName, channel, content) {
+  const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10) + ' 00:00:00';
+  return {
+    taskId, projectId: 1, currentVersion: 1, status: 1, pushMode: 1, pushType: 1, isTargetUser: true, pushId: 'test-push', tzOffset: 0,
+    startDate: day(-2), endDate: day(2), triggerType: 3, ...channel,
+    triggerRule: JSON.stringify([{ eventTriggerType: 3, eventTriggerCaliberType: 0, periodTimeSymbol: 'TS02', periodStart: day(-2), periodEnd: day(2),
+      events: [{ eventName, key: eventName, num: '1', taPropQuota: { analysis: 'A200' }, uceCalcuSymbol: 'C00' }] }]),
+    groupContentList: [{ content }],
+  };
+}
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const popupTask = (eventName) => strategyTask('popup', eventName, { channelType: 3, channelMsgType: 'in_app' }, {
+  inAppMessage: JSON.stringify({ template: { id: 'image_text', version: 1 }, layout: 'modal', data: { title: '시험 팝업', body: '본문', image: { url: 'https://receiver.test.invalid/pixel.png' } } }) });
+const customTask = (eventName) => strategyTask('custom', eventName, { channelType: 4, channelMsgType: 'client' }, { title: '직접 그리기' });
+
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext();
   const receiver = [];
   const bodies = [];
-  await ctx.route('**://receiver.test.invalid/**', (route) => {
+  await ctx.route('**://receiver.test.invalid/**', async (route) => {
     const url = route.request().url();
     receiver.push(url);
     bodies.push(route.request().postData() || '');
     // 실제 서버 모양: 구성 센터 실패는 code -1(SDK 가 실패 콜백을 부르는 범위), 분석 SDK 설정은 data 포함.
     // HTTP 4xx·5xx 를 주면 SDK 는 실패 콜백을 부르지 않는다(요청 함수가 2xx·304 에서만 끝남). README·도움말에도 그렇게 적었다.
+    if (url.includes('/pixel.png')) return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(PIXEL.split(',')[1], 'base64') });
+    if (opts.remoteConfigs && url.includes('/v1/remote-config/get')) {
+      const req = JSON.parse(route.request().postData());
+      const account = req.request_params['#account_id'] || 'guest';
+      // 값을 함수로 주면 요청한 유저마다 다른 응답을 만든다
+      const config = typeof opts.remoteConfigs[req.template_code] === 'function' ? opts.remoteConfigs[req.template_code](account) : opts.remoteConfigs[req.template_code] || {};
+      if (opts.remoteConfigDelay) await new Promise((r) => setTimeout(r, opts.remoteConfigDelay));
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, data: packConfig(config) }) });
+    }
     if (url.includes('/v1/remote-config/get') || url.includes('/v1/remote-config/debug')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":-1,"msg":"mock fail"}' });
     if (url.includes('/v1/remote-config/config')) return route.fulfill({ status: 500, body: 'mock' });
     if (url.includes('/config?appid=')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":0,"data":{"disable_event_list":[]}}' });
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"code":0}' });
   });
-  if (opts.blockStrategy) await ctx.route('**/web/strategy/**', (route) => route.abort());
-  if (opts.blockRemoteConfig) await ctx.route('**/web/remoteconfig/**', (route) => route.abort());
+  if (opts.blockStrategy) await ctx.route(MODULE_URLS.strategy, (route) => route.abort());
+  if (opts.blockContentUi) await ctx.route(MODULE_URLS.contentUi, (route) => route.abort());
+  if (opts.blockRemoteConfig) await ctx.route(MODULE_URLS.remoteConfig, (route) => route.abort());
   // 분석 SDK 를 늦게·못 받게 해서 [SDK 를 받는 동안 이벤트 태그가 실행되는] 상황을 만든다
   if (opts.delaySdk) await ctx.route('**/npm/thinkingdata-browser**', async (route) => { await new Promise((r) => setTimeout(r, opts.delaySdk)); route.continue(); });
   if (opts.blockSdk) await ctx.route('**/npm/thinkingdata-browser**', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.abort(); });
@@ -248,11 +291,8 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const r = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true, enableStrategy: true });
       check('S1 init 태그 성공', r === 'success', r);
       const inj = await injects(page);
-      check('S1 불러온 순서 = 분석 → 구성 센터 → 실험 → 운영', JSON.stringify(inj) === JSON.stringify([
-        SDK_URL_PINNED,
-        'https://sdk.apps.thinkingai.io/web/remoteconfig/1.3.0/tdremoteconfig.umd.min.js',
-        'https://sdk.apps.thinkingai.io/web/experiment/1.0.0/tdexperiment.umd.min.js',
-        'https://sdk.apps.thinkingai.io/web/strategy/1.3.0/tdstrategy.umd.min.js']), JSON.stringify(inj));
+      check('S1 불러온 순서 = 분석 → 구성 센터 → 실험 → 팝업(Content UI) → 운영', JSON.stringify(inj) === JSON.stringify([
+        SDK_URL_PINNED, MODULE_URLS.remoteConfig, MODULE_URLS.experiment, MODULE_URLS.contentUi, MODULE_URLS.strategy]), JSON.stringify(inj));
       const calls = await page.evaluate(() => window.__calls.filter((c) => c[0] !== 'inject').map((c) => c.join(':')));
       check('S1 TDExperiment.init · TDStrategy.init 호출, 빠진 함수 없음', calls.includes('call:TDExperiment.init') && calls.includes('call:TDStrategy.init') && !calls.some((c) => c.startsWith('call-missing')), calls.join(' '));
       check('S1 te_experiment_error (onFetchFailure 콜백 → dataLayer)', await waitEvent(page, 'te_experiment_error'));
@@ -309,7 +349,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const { ctx, page } = await newPage(browser);
       const r = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true });
       const inj = await injects(page);
-      check('S7 실험만: 운영 SDK 안 불러옴', r === 'success' && inj.length === 3 && !inj.some((u) => u.includes('/strategy/')), JSON.stringify(inj));
+      check('S7 실험만: 운영 · 팝업 SDK 안 불러옴', r === 'success' && JSON.stringify(inj) === JSON.stringify([SDK_URL_PINNED, MODULE_URLS.remoteConfig, MODULE_URLS.experiment]), JSON.stringify(inj));
       await ctx.close();
     }
     // S8: 운영만 + 테스트 발송 → TDStrategy 만, debug 주소로 요청
@@ -319,7 +359,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const inj = await injects(page);
       await page.waitForTimeout(3000);
       const rc = receiver.filter((u) => u.includes('/v1/remote-config/'));
-      check('S8 운영만: 실험 SDK 안 불러옴', r === 'success' && inj.length === 3 && !inj.some((u) => u.includes('/experiment/')), JSON.stringify(inj));
+      check('S8 운영만: 실험 SDK 안 불러옴', r === 'success' && JSON.stringify(inj) === JSON.stringify([SDK_URL_PINNED, MODULE_URLS.remoteConfig, MODULE_URLS.contentUi, MODULE_URLS.strategy]), JSON.stringify(inj));
       check('S8 테스트 발송: 구성 센터 debug 주소 사용', rc.some((u) => u.includes('/v1/remote-config/debug')), rc.join(' '));
       await ctx.close();
     }
@@ -329,7 +369,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const r1 = await page.evaluate((d) => window.runTag(d), { ...INIT });
       const r2 = await page.evaluate((d) => window.runTag(d), { ...INIT, enableExperiment: true });
       const inj = await injects(page);
-      check('S9 두 번째 init 으로 실험 켜기 → 실험 SDK 붙음', r1 === 'success' && r2 === 'success' && inj.some((u) => u.includes('/experiment/')) && (await page.evaluate(() => window.te_experiment_module)) === true, `${r1} ${r2} ${JSON.stringify(inj)}`);
+      check('S9 두 번째 init 으로 실험 켜기 → 실험 SDK 붙음', r1 === 'success' && r2 === 'success' && inj.includes(MODULE_URLS.experiment) && (await page.evaluate(() => window.te_experiment_module)) === true, `${r1} ${r2} ${JSON.stringify(inj)}`);
       await ctx.close();
     }
     // S10: 실험만 켠 init 뒤 다른 init 으로 운영 켜기 → 운영이 붙고, 구성 센터·실험은 다시 안 불러온다(검토 결함 3b)
@@ -339,7 +379,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const r2 = await page.evaluate((d) => window.runTag(d), { ...INIT, enableStrategy: true });
       const inj = await injects(page);
       const calls = await page.evaluate(() => window.__calls.filter((c) => c[0] === 'call' && c[1].endsWith('.init') && c[1] !== 'thinkingdata.init').map((c) => c[1]));
-      check('S10 뒤 init 의 운영 붙음, 구성 센터 한 번만, 실험 init 한 번만', r1 === 'success' && r2 === 'success' && inj.filter((u) => u.includes('/strategy/')).length === 1 && inj.filter((u) => u.includes('/remoteconfig/')).length === 1 && JSON.stringify(calls) === '["TDExperiment.init","TDStrategy.init"]', `${r1} ${r2} ${JSON.stringify(inj)} ${JSON.stringify(calls)}`);
+      check('S10 뒤 init 의 운영 붙음, 구성 센터 한 번만, 실험 init 한 번만', r1 === 'success' && r2 === 'success' && inj.filter((u) => u === MODULE_URLS.strategy).length === 1 && inj.filter((u) => u === MODULE_URLS.remoteConfig).length === 1 && JSON.stringify(calls) === '["TDExperiment.init","TDStrategy.init"]', `${r1} ${r2} ${JSON.stringify(inj)} ${JSON.stringify(calls)}`);
       await ctx.close();
     }
     // S11: 구성 센터 파일을 못 받으면 실험을 켠 경우 te_experiment_error 도 보낸다(검토 결함 1)
@@ -359,6 +399,80 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const tail = await page.evaluate(() => { window.__initConfigs['TDStrategy.init'].triggerListener({ taskId: 't2', content: { title: 'b' } }); return window.dataLayer.slice(-2); });
       check('S12 운영 트리거 → {te_strategy:null} 다음 te_strategy_trigger', JSON.stringify(tail) === JSON.stringify([{ te_strategy: null }, { event: 'te_strategy_trigger', te_strategy: { taskId: 't2', content: { title: 'b' } } }]), JSON.stringify(tail));
       await ctx.close();
+    }
+
+    // S29: 실제 모양의 응답으로 끝까지 — 실험 값, 웹 앱 내 메시지(SDK 가 팝업을 그림), 클라이언트 채널(dataLayer).
+    // TDStrategy 1.5.0 부터 앱 내 메시지는 triggerListener 로 오지 않고 Content UI 가 그린다.
+    {
+      const feature = { btn: 'red', experiment_detail: [{ '#experiment_id': 'e1', '#experiment_group_id': 'g1', '#is_control_group': false, '#feature_list': ['btn'] }] };
+      const remoteConfigs = { ta_feature: { ta_feature: feature }, td_strategy: { td_strategy_info: [popupTask('buy'), customTask('buy')] } };
+      const { ctx, page, receiver, bodies, logs } = await newPage(browser, { remoteConfigs });
+      const r = await run(page, { ...INIT, enableExperiment: true, enableStrategy: true });
+      check('S29 실험 값 받음 → te_experiment_ready', r === 'success' && await waitEvent(page, 'te_experiment_ready'), r);
+      await run(page, { tagType: 'experimentValue', experimentKeys: [{ featureKey: 'btn', valueType: 'string' }] });
+      const btn = await page.evaluate(() => window.dataLayer.filter((x) => x.te_experiment).pop().te_experiment.btn);
+      await page.waitForTimeout(1500); // 운영 SDK 가 작업을 저장할 시간
+      const exposed = /"te_experiment_exposure"/.test(sentText([...receiver, ...bodies])) && /"#experiment_group_id":"g1"/.test(sentText([...receiver, ...bodies]));
+      check('S29 실험 값 읽기 → 값과 노출 이벤트(te_experiment_exposure)', btn === 'red' && exposed, `${btn} ${exposed}`);
+      await run(page, { tagType: 'track', instanceNameOther: 'ta', trackEventName: 'buy', enableLogging: true });
+      const popup = await page.getByText('시험 팝업').first().waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false);
+      check('S29 앱 내 메시지 → 팝업이 화면에 보임', popup, logs.filter((l) => /In-app message/.test(l)).join(' | ').slice(0, 200));
+      check('S29 클라이언트 채널 → te_strategy_trigger', await waitEvent(page, 'te_strategy_trigger', 5000));
+      await page.waitForTimeout(1500);
+      const ids = await page.evaluate(() => window.dataLayer.filter((x) => x.event === 'te_strategy_trigger').map((x) => x.te_strategy.taskId));
+      check('S29 dataLayer 로는 클라이언트 채널 작업만 옴', JSON.stringify(ids) === '["custom"]', JSON.stringify(ids));
+      const sent = sentText([...receiver, ...bodies]);
+      const status = (task) => [...sent.matchAll(new RegExp(`"#ops_task_id":"${task}"[^}]*?"#ops_push_status":(\\d+)`, 'g'))].map((m) => m[1]);
+      check('S29 팝업 기록 = 발송 성공(6)과 노출(14)', ['6', '14'].every((x) => status('popup').includes(x)), JSON.stringify(status('popup')));
+      check('S29 페이지 오류 · 권한 위반 없음', !logs.some((l) => l.startsWith('PAGEERROR')) && (await permErrors(page)).length === 0, logs.filter((l) => l.startsWith('PAGEERROR')).join(' | '));
+      await ctx.close();
+    }
+    // S30: 팝업 SDK(Content UI)만 못 받으면 te_module_error 로 알리고, 클라이언트 채널 작업은 그대로 받는다
+    {
+      const { ctx, page } = await newPage(browser, { blockContentUi: true, remoteConfigs: { td_strategy: { td_strategy_info: [customTask('buy')] } } });
+      const r = await run(page, { ...INIT, enableStrategy: true });
+      const errs = await page.evaluate(() => window.dataLayer.filter((x) => x.event === 'te_module_error').map((x) => x.te_module_error.module));
+      check('S30 팝업 SDK 실패 → te_module_error(TDContentUI), init 성공', r === 'success' && JSON.stringify(errs) === '["TDContentUI"]', `${r} ${JSON.stringify(errs)}`);
+      await page.waitForTimeout(1500);
+      await run(page, { tagType: 'track', instanceNameOther: 'ta', trackEventName: 'buy', enableLogging: true });
+      check('S30 그래도 클라이언트 채널 작업은 te_strategy_trigger 로 옴', await waitEvent(page, 'te_strategy_trigger', 8000));
+      await ctx.close();
+    }
+    // S31: 도움말이 파일을 받는 곳을 맞게 알려 준다. 권한은 쓰는 주소만 연다(분석 SDK 를 급히 옮길 때 쓰는 회사 서버 경로는 유지)
+    {
+      const help = (n) => findParam(JSON.parse(section('TEMPLATE_PARAMETERS')), n).help;
+      check('S31 운영 도움말: jsdelivr 에서 받고 앱 내 메시지는 SDK 가 띄운다고 안내', help('enableStrategy').includes('cdn.jsdelivr.net') && help('enableStrategy').includes('앱 내 메시지') && !help('enableStrategy').includes('sdk.apps.thinkingai.io'), help('enableStrategy').slice(0, 160));
+      check('S31 실험 도움말: jsdelivr 에서 받는다고 안내', help('enableExperiment').includes('cdn.jsdelivr.net') && !help('enableExperiment').includes('sdk.apps.thinkingai.io'));
+      check('S31 스크립트 권한 = 쓰는 주소만', JSON.stringify([...PERMS.inject].sort()) === JSON.stringify([SDK_URL_PINNED, ...Object.values(MODULE_URLS), 'https://sdk.apps.thinkingai.io/web/*'].sort()), JSON.stringify(PERMS.inject));
+    }
+
+    // S32: 로그인하면 실험 값이 새 유저 값으로 바뀐다. 로그인 태그는 기다리지 않고 바로 끝난다
+    {
+      const { ctx, page } = await newPage(browser, { remoteConfigs: { ta_feature: (account) => ({ ta_feature: { btn: 'for_' + account } }) } });
+      const value = async () => { await run(page, { tagType: 'experimentValue', experimentKeys: [{ featureKey: 'btn', valueType: 'string' }] }); return page.evaluate(() => window.dataLayer[window.dataLayer.length - 1].te_experiment.btn); };
+      await run(page, { ...INIT, enableExperiment: true });
+      await waitEvent(page, 'te_experiment_ready');
+      const before = await value();
+      const t0 = Date.now();
+      const r = await run(page, { tagType: 'login', instanceNameOther: 'ta', accountId: 'u1' });
+      const took = Date.now() - t0;
+      let after = await value();
+      while (after === before && Date.now() - t0 < 4000) { await page.waitForTimeout(100); after = await value(); }
+      check('S32 로그인 → 실험 값이 새 유저 값으로 바뀜', r === 'success' && before === 'for_guest' && after === 'for_u1', `${r} ${before} → ${after}`);
+      check('S32 로그인 태그는 바로 끝남', took < 300, took + 'ms');
+      await ctx.close();
+      // 첫 값을 받는 도중에 로그인하면 SDK 가 그 요청을 버린다 → te_experiment_error 로 알리고, 새 유저 값은 이벤트 없이 뒤에 들어온다(README 에 적음)
+      const p2 = await newPage(browser, { remoteConfigDelay: 1000, remoteConfigs: { ta_feature: (account) => ({ ta_feature: { btn: 'for_' + account } }) } });
+      await run(p2.page, { ...INIT, enableExperiment: true });
+      await p2.page.waitForTimeout(300);
+      await run(p2.page, { tagType: 'login', instanceNameOther: 'ta', accountId: 'u1' });
+      const failed = await waitEvent(p2.page, 'te_experiment_error', 3000);
+      const why = await p2.page.evaluate(() => (window.dataLayer.find((x) => x.event === 'te_experiment_error') || {}).te_experiment_error);
+      check('S32 첫 값 받는 중 로그인 → te_experiment_error(account changed)', failed && why.message === 'account changed', JSON.stringify(why));
+      await p2.page.waitForTimeout(2500);
+      const late = await p2.page.evaluate(() => window.TDExperiment.getValueAsString('btn'));
+      check('S32 그 뒤 새 유저 값이 들어옴', late === 'for_u1' && !(await events(p2.page)).includes('te_experiment_ready'), late);
+      await p2.ctx.close();
     }
 
     // S13: 새 태그 타입이 설정 화면에 있다
@@ -433,12 +547,16 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       await run(page, { ...INIT, enableExperiment: true });
       const id = { instanceNameOther: 'ta', enableLogging: true };
       await run(page, { tagType: 'login', accountId: 'u1', ...id });
+      await page.waitForTimeout(800);
       const n1 = await callCount(page, 'TDExperiment.fetch');
       await run(page, { tagType: 'login', accountId: 'u1', ...id });
+      await page.waitForTimeout(800);
       const n2 = await callCount(page, 'TDExperiment.fetch');
       await run(page, { tagType: 'logout', ...id });
+      await page.waitForTimeout(800);
       const n3 = await callCount(page, 'TDExperiment.fetch');
       await run(page, { tagType: 'setDistinctId', distinctId: 'guest_1', ...id });
+      await page.waitForTimeout(800);
       const n4 = await callCount(page, 'TDExperiment.fetch');
       check('S16 로그인(바뀜) 1 → 같은 계정 다시 0 → 로그아웃 1 → 게스트 ID 1', `${n1},${n2},${n3},${n4}` === '1,1,2,3', `${n1},${n2},${n3},${n4}`);
       check('S16 권한 위반 없음', (await permErrors(page)).length === 0, JSON.stringify(await permErrors(page)));
@@ -446,6 +564,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       const p2 = await newPage(browser);
       await run(p2.page, { ...INIT });
       const r = await run(p2.page, { tagType: 'login', accountId: 'u1', ...id });
+      await p2.page.waitForTimeout(800);
       check('S16 실험 모듈이 없으면 다시 받지 않음(예전과 같음)', r === 'success' && (await callCount(p2.page, 'TDExperiment.fetch')) === 0 && (await permErrors(p2.page)).length === 0, r);
       await p2.ctx.close();
     }
@@ -544,7 +663,7 @@ const findParam = (list, name) => { for (const p of list) { if (p.name === name)
       rs.push(await runWithin(page, { tagType: 'trackLink', trackLinkEventName: 'cta_click', trackLinkRules: [{ selectorType: 'id', selectorValue: 'cta' }], ...id }));
       const ri = await initP;
       const order = await page.evaluate(() => window.__calls
-        .filter((c) => (c[0] === 'call' && /^ta\.(logout|login|trackLink)$/.test(c[1])) || (c[0] === 'inject' && c[1].includes('/remoteconfig/')))
+        .filter((c) => (c[0] === 'call' && /^ta\.(logout|login|trackLink)$/.test(c[1])) || (c[0] === 'inject' && c[1].includes('/thinkingdata-rcc@')))
         .map((c) => (c[0] === 'inject' ? 'inject:remoteconfig' : c[1])));
       check('S25 모듈 켠 init: 모아 둔 logout·login·trackLink 를 모듈 파일 받기 전에 순서대로', rs.every((r) => r === 'success') && ri === 'success' && JSON.stringify(order) === '["ta.logout","ta.login","ta.trackLink","inject:remoteconfig"]', `${JSON.stringify(rs)} ${ri} ${JSON.stringify(order)}`);
       check('S25 인자 0개·3개 그대로', JSON.stringify(await lastArgs(page, 'ta.logout')) === '[]' && JSON.stringify(await lastArgs(page, 'ta.trackLink')) === JSON.stringify([{ id: ['cta'] }, 'cta_click', {}]), JSON.stringify(await lastArgs(page, 'ta.trackLink')));

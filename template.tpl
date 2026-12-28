@@ -538,7 +538,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "🧪 A/B 실험 모듈 켜기 (TDExperiment, AE 6.1 이상)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나 SDK 파일을 받지 못하면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다.\u003cbr\u003e🔄 로그인 · 로그아웃 · 게스트 ID 설정 태그로 사용자가 바뀌면 값을 다시 받습니다. 다시 받은 뒤에는 이벤트가 따로 오지 않으므로, 바뀐 값은 그 뒤에 실행하는 [실험 값 읽기] 태그나 다음 페이지부터 씁니다."
+            "help": "실험 모듈의 피처 값을 받습니다. 구성 센터 SDK와 실험 SDK를 https://cdn.jsdelivr.net 에서 불러옵니다.\u003cbr\u003e✅ 값을 다 받으면 dataLayer 에 te_experiment_ready 이벤트를 보냅니다. 서버가 정상 응답(HTTP 200) 안에 오류 코드를 담아 보내거나, SDK 파일을 받지 못하거나, 첫 값을 받는 도중에 로그인 등으로 사용자가 바뀌면 te_experiment_error 를 보냅니다.\u003cbr\u003e⚠️ HTTP 오류(4xx·5xx), 서버 오류 코드(500번대), 네트워크 오류, 광고 차단이면 두 이벤트 모두 오지 않습니다. 값을 기다리며 요소를 숨겼다면 꼭 시간 제한을 두세요.\u003cbr\u003e💡 값은 [실험 값 읽기] 태그를 te_experiment_ready 맞춤 이벤트 트리거로 실행해 읽습니다.\u003cbr\u003e🔄 로그인 · 로그아웃 · 게스트 ID 설정 태그로 사용자가 바뀌면 값을 다시 받습니다. SDK 가 1분에 받는 횟수를 제한해서, 1분 안에 두 번 이상 바뀌면 다음 페이지부터 맞는 값이 됩니다. 다시 받은 뒤에는 이벤트가 따로 오지 않으므로, 바뀐 값은 그 뒤에 실행하는 [실험 값 읽기] 태그나 다음 페이지부터 씁니다."
           },
           {
             "type": "CHECKBOX",
@@ -561,7 +561,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "📣 운영 클라이언트 트리거 켜기 (TDStrategy)",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK와 운영 SDK를 https://sdk.apps.thinkingai.io 에서 불러옵니다.\u003cbr\u003e✅ 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다.\u003cbr\u003e💡 팝업 같은 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 채널의 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
+            "help": "운영 모듈의 클라이언트 트리거 작업을 받습니다. 구성 센터 SDK, 팝업 SDK, 운영 SDK를 https://cdn.jsdelivr.net 에서 불러옵니다.\u003cbr\u003e🪟 웹 앱 내 메시지 작업은 SDK 가 팝업을 직접 띄우고 노출과 버튼 클릭도 기록합니다. dataLayer 이벤트는 오지 않습니다.\u003cbr\u003e✅ 클라이언트 채널 작업이 트리거되면 dataLayer 에 te_strategy_trigger 이벤트와 결과(te_strategy)를 보냅니다. 화면 표시는 이 이벤트로 실행하는 태그에서 만듭니다.\u003cbr\u003e⚠️ 이 이벤트를 받아 화면에 띄우는 태그가 없어도 AE 에는 발송 성공으로 기록됩니다.\u003cbr\u003e📊 채널의 [도달 퍼널 설정](실제 도달 · 푸시 클릭)을 쓰면 팝업을 띄운 때와 누른 때 [운영 도달 이벤트] 태그를 실행하세요.\u003cbr\u003e🎛️ 작업의 [클라이언트 조건]에 쓰는 값은 [운영 클라이언트 파라미터] 태그로 넣습니다."
           },
           {
             "type": "CHECKBOX",
@@ -1634,6 +1634,8 @@ const copyFromDataLayer = require('copyFromDataLayer');
 const createQueue = require('createQueue');
 const JSON = require('JSON');
 const queryPermission = require('queryPermission');
+const callLater = require('callLater');
+const getTimestampMillis = require('getTimestampMillis');
 
 // =============================================================================
 // 상수 정의
@@ -1658,12 +1660,16 @@ const SDK_LOADING_KEY = 'te_sdk_loading';
 // 이번 실행이 SDK 를 받는 중에 실행된 이벤트 태그인지(메인 실행 로직에서 정한다)
 let queueCalls = false;
 
-// 운영·실험 모듈: 본사 웹 SDK(npm 에 없음)를 회사 서버에서 불러온다. 버전 경로의 파일은 바뀌지 않는다.
-const MODULE_BASE_URL = 'https://sdk.apps.thinkingai.io/web/';
-const REMOTE_CONFIG_URL = MODULE_BASE_URL + 'remoteconfig/1.3.0/tdremoteconfig.umd.min.js';
-const EXPERIMENT_URL = MODULE_BASE_URL + 'experiment/1.0.0/tdexperiment.umd.min.js';
-const STRATEGY_URL = MODULE_BASE_URL + 'strategy/1.3.0/tdstrategy.umd.min.js';
+// 운영·실험 모듈: 본사 웹 SDK 를 npm 배포본(jsdelivr)에서 불러온다. 분석 SDK 처럼 버전과 파일을 고정한다.
+// 네 파일은 서로 맞는 버전이 정해져 있다(thinkingdata-strategy · thinkingdata-experiment 의 dependencies). 올릴 때 함께 올린다.
+const REMOTE_CONFIG_URL = 'https://cdn.jsdelivr.net/npm/thinkingdata-rcc@1.3.5/web/index.umd.js';
+const EXPERIMENT_URL = 'https://cdn.jsdelivr.net/npm/thinkingdata-experiment@1.1.1/web/index.umd.js';
+const CONTENT_UI_URL = 'https://cdn.jsdelivr.net/npm/thinkingdata-content-ui@1.0.2/td-content-ui.umd.min.js';
+const STRATEGY_URL = 'https://cdn.jsdelivr.net/npm/thinkingdata-strategy@1.5.3/web/index.umd.js';
 const MODULES_STORAGE_KEY = STORAGE_PREFIX + 'modules_init';
+// 유저가 바뀐 뒤 실험 값을 다시 받기까지 기다리는 시간. 구성 센터 SDK(1.3.3 부터)는 계정 변경을 정리하는 동안 들어온 요청을
+// 'account changed' 로 버린다. CPU 를 20배 느리게 해도 약 0.1초면 끝났다. 실패는 알 수 없다(fetch() 가 주는 객체는 GTM 을 넘어오지 못한다).
+const EXPERIMENT_REFETCH_DELAY_MS = 500;
 const STRATEGY_PENDING_KEY = STORAGE_PREFIX + 'strategy_pending';
 const OPS_RECEIPT_KEY = '#ops_receipt_properties';
 // 운영·실험 모듈 태그 — 모듈은 기본 인스턴스에만 붙는다
@@ -2003,7 +2009,7 @@ function initializeSubInstance() {
 }
 
 // =============================================================================
-// 운영·실험 모듈 (구성 센터 → 실험 → 운영 순서로 불러온다)
+// 운영·실험 모듈 (구성 센터 → 실험 → 팝업 → 운영 순서로 불러온다)
 // =============================================================================
 // 모듈 SDK 는 분석 SDK 를 window.tdanalytics2024 로 찾고, 실험 SDK 는 그 참조를 스크립트가 로드될 때 잡는다.
 // 그래서 분석 SDK init 이 끝난 뒤에만 불러온다. TDApp(tdcore)은 분석 SDK init 을 한 번 더 부르므로 쓰지 않는다.
@@ -2058,6 +2064,14 @@ function startStrategyModule(enabled, serverUrl, dataLayerPush, next) {
     next();
     return;
   }
+  // 앱 내 메시지는 운영 SDK 가 window.TDContentUI 로 그린다. 없으면 팝업이 안 떠도 발송 성공과 빈도 제한이 먼저 기록되므로
+  // 운영 SDK 보다 앞서 불러온다. 이 파일만 못 받으면 te_module_error 로 알리고 운영 SDK 는 붙인다(클라이언트 채널은 이 파일이 필요 없다).
+  loadModuleScript(CONTENT_UI_URL, 'TDContentUI', dataLayerPush, function() {
+    attachStrategy(serverUrl, dataLayerPush, next);
+  });
+}
+
+function attachStrategy(serverUrl, dataLayerPush, next) {
   loadModuleScript(STRATEGY_URL, 'TDStrategy', dataLayerPush, function(loaded) {
     if (loaded) {
       const strategyConfig = {
@@ -2264,6 +2278,18 @@ function readIdentity(instanceName) {
   };
 }
 
+// 태그는 기다리지 않고 끝나고, action 은 뒤에서 실행된다. 기기 시계가 뒤로 바뀌면(음수) 더 기다리지 않는다
+function runAfter(startedAt, delayMs, action) {
+  const elapsed = getTimestampMillis() - startedAt;
+  if (elapsed >= 0 && elapsed < delayMs) {
+    callLater(function() {
+      runAfter(startedAt, delayMs, action);
+    });
+    return;
+  }
+  action();
+}
+
 function changeIdentity(call) {
   const watch = !queueCalls && !data.sendToSubInstance && copyFromWindow('te_experiment_module') === true;
   if (!watch) {
@@ -2276,8 +2302,10 @@ function changeIdentity(call) {
   call();
   const after = readIdentity(instanceName);
   if (before.account !== after.account || before.distinct !== after.distinct) {
-    callInWindow('TDExperiment.fetch');
-    log('User changed, experiment values re-fetched');
+    runAfter(getTimestampMillis(), EXPERIMENT_REFETCH_DELAY_MS, function() {
+      callInWindow('TDExperiment.fetch');
+      log('User changed, experiment values re-fetched');
+    });
   }
 }
 
@@ -4575,6 +4603,22 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js"
+              },
+              {
+                "type": 1,
+                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-rcc@1.3.5/web/index.umd.js"
+              },
+              {
+                "type": 1,
+                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-experiment@1.1.1/web/index.umd.js"
+              },
+              {
+                "type": 1,
+                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-content-ui@1.0.2/td-content-ui.umd.min.js"
+              },
+              {
+                "type": 1,
+                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-strategy@1.5.3/web/index.umd.js"
               },
               {
                 "type": 1,

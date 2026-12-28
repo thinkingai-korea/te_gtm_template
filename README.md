@@ -18,7 +18,7 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
-- Stable. Template version **2.3.2** (see [metadata.yaml](metadata.yaml) change notes).
+- Stable. Template version **2.4.0** (see [metadata.yaml](metadata.yaml) change notes).
 - Last commit: 2026-12-28.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
@@ -104,13 +104,14 @@ Event Properties:  section: "header"
 ```
 
 ### Engage & experiment modules (v2.3.0)
-Turn them on in the init tag's **🧩 운영·실험 모듈 (AE)** group. After the analytics SDK is initialized, the tag loads these files in order from `https://sdk.apps.thinkingai.io/web/` (the AE web SDKs are not on npm):
+Turn them on in the init tag's **🧩 운영·실험 모듈 (AE)** group. After the analytics SDK is initialized, the tag loads these files in order. They are the official npm packages on jsdelivr, pinned to an exact version and file (v2.4.0+):
 
 | Module | File |
 |---|---|
-| Remote config (always, when any module is on) | `remoteconfig/1.3.0/tdremoteconfig.umd.min.js` |
-| A/B experiments | `experiment/1.0.0/tdexperiment.umd.min.js` |
-| Client-triggered engage tasks | `strategy/1.3.0/tdstrategy.umd.min.js` |
+| Remote config (always, when any module is on) | `https://cdn.jsdelivr.net/npm/thinkingdata-rcc@1.3.5/web/index.umd.js` |
+| A/B experiments | `https://cdn.jsdelivr.net/npm/thinkingdata-experiment@1.1.1/web/index.umd.js` |
+| Popups for in-app messages (with engage) | `https://cdn.jsdelivr.net/npm/thinkingdata-content-ui@1.0.2/td-content-ui.umd.min.js` |
+| Client-triggered engage tasks | `https://cdn.jsdelivr.net/npm/thinkingdata-strategy@1.5.3/web/index.umd.js` |
 
 The modules attach to the analytics SDK the init tag created (`TDApp.init` is not used, so the analytics SDK is not initialized twice). They are not available with the sub-instance option. Each module is attached once per page: a later init tag can turn on a module an earlier init tag left off.
 
@@ -119,9 +120,9 @@ dataLayer events pushed by the template:
 | Event | When | Data |
 |---|---|---|
 | `te_experiment_ready` | experiment values fetched | – |
-| `te_experiment_error` | the server answered HTTP 200 with an error code, or a module file failed to load (`code: module_load_failed`). Not sent on HTTP errors (4xx/5xx), 5xx error codes, network errors or ad blockers | `te_experiment_error.code`, `.message` |
+| `te_experiment_error` | the server answered HTTP 200 with an error code, a module file failed to load (`code: module_load_failed`), or the user changed (login, logout, guest ID) while the first values were being fetched (`message: account changed`, v2.4.0+). Not sent on HTTP errors (4xx/5xx), 5xx error codes, network errors or ad blockers | `te_experiment_error.code`, `.message` |
 | `te_experiment_value` (name configurable) | 🧪 실험 값 읽기 tag fired | `te_experiment.<feature key>` |
-| `te_strategy_trigger` | an engage task was triggered (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
+| `te_strategy_trigger` | a client-channel engage task was triggered. Web in-app messages don't send it: the SDK shows them itself (v2.4.0+) (`te_strategy` is cleared first, so keys from an earlier task don't remain) | `te_strategy` (`taskId`, `content`, `userParams`, `opsProperties`, …) |
 | `te_module_error` | a module file failed to load | `te_module_error.module`, `.url` |
 
 The events go to the default `dataLayer`. In a container with a renamed data layer, GTM triggers won't see them.
@@ -135,7 +136,7 @@ Variable:    Data Layer Variable  te_experiment.button_color
 ```
 - Automatic exposure is on by default (same as the SDK): reading a value records the exposure, and the tag reads every feature in its table. Fire the tag only on pages where the experiment is shown, and put only features shown on the same screen in one tag. Otherwise visitors who never saw the variant are counted. To record exposure yourself, turn it off and fire **🧪 실험 노출 이벤트** when the variant is shown.
 - Pick the value type that matches the feature's type in the experiment module. A mismatch can return the type's default (e.g. a number feature read as 글자 gives `""`).
-- After a **👤 로그인**, **👤 로그아웃** or **👤 게스트 ID 설정** tag changes the user, the template calls `TDExperiment.fetch()` so values follow the new user (the remote config SDK refetches on its own, but the experiment SDK doesn't re-read those values). No event fires when the new values arrive: tags that read values later in the page, or on the next page, get them. Logging in again with the same account doesn't refetch.
+- After a **👤 로그인**, **👤 로그아웃** or **👤 게스트 ID 설정** tag changes the user, the template calls `TDExperiment.fetch()` half a second later so values follow the new user. The remote config SDK refetches on its own, but the experiment SDK doesn't re-read those values, and a request made right after the login is dropped while the accounts are being switched. No event fires when the new values arrive: tags that read values later in the page, or on the next page, get them. Logging in again with the same account doesn't refetch. The remote config SDK sends at most three requests per minute, so if the user changes twice within a minute (e.g. guest ID, then login), values on that page can stay on the earlier user's; the next page gets the right ones.
 - Values come from GTM, which loads after the page renders, so content may switch after first paint. Prefer experiments on elements shown later (popups, below-the-fold content). If you hide an element until the values arrive, show it on `te_experiment_ready` or `te_experiment_error` **and** after a time limit (e.g. 2 seconds): on HTTP errors, 5xx error codes, network errors or ad blockers, neither event fires.
 
 Engage setup:
@@ -146,7 +147,9 @@ Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_show    fire wh
 Tag:         📣 운영 도달 이벤트  이벤트 이름: ops_click   fire when its button is clicked (푸시 클릭)
 Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}   any trigger, before or after the init tag
 ```
-- The template only hands the task result to the dataLayer. Rendering is up to your tag, including client channels made with 기존 편집 (in-app message layouts): the web SDK delivers the layout as JSON in `content` and does not draw it.
+- **Web in-app messages** (v2.4.0+): the engage SDK draws the popup itself, records that it was shown and which button was clicked, and handles the popup's don't-show-again-today option. No tag is needed and no `te_strategy_trigger` is sent. Until v2.3.2 these tasks came through `te_strategy_trigger` and nothing was drawn, so before updating, check whether a tag of yours renders `te_strategy.content.inAppMessage`: it no longer runs for these tasks. One popup shows at a time (the SDK's default `popupStrategy: 'single'`): if another is triggered while one is open, it is recorded as delivered but never shown.
+- **Client channels**: the template only hands the task result to the dataLayer and rendering is up to your tag, including channels made with 기존 편집 (in-app message layouts), whose layout arrives as JSON in `content`.
+- If only the popup file fails to load, `te_module_error` (`module: TDContentUI`) is sent and client channels keep working. In-app messages triggered on that page are recorded as delivered but not shown.
 - The engage SDK records the task as delivered once it hands the result to the template, even if no tag renders it.
 - **Delivery funnel**: if the client channel has 도달 퍼널 설정 on, the funnel events must carry the task's `#ops_receipt_properties`. **📣 운영 도달 이벤트** uses the same event name and properties fields as **📊 기본 이벤트 전송**. It sends the event name you set (the one linked to the funnel step) with the `#ops_receipt_properties` of the last `te_strategy_trigger`, plus any extra properties. It fails if no task has been triggered on the page yet.
 - **Client params** (`TDStrategy.addClientParams` / `removeClientParam`): values for the 클라이언트 조건 of client-triggered tasks. Names and types must match those registered in 운영 설정 → 클라이언트 파라미터. A row with an empty value cell removes that param. A row whose variable has no value yet (undefined) is skipped, so a value set on an earlier page stays. If a name appears twice, the last row wins. If the tag fires before the engage module is attached, the values are queued and applied when it attaches (same page). The SDK keeps them in browser storage until removed.
@@ -154,8 +157,8 @@ Tag:         📣 운영 클라이언트 파라미터  vip_level = {{VIP level}}
 
 Limits:
 - Engage and experiment tags work only with the main instance. With **하위 인스턴스로 보내기** on, they fail instead of sending to another project.
-- The module files are loaded from `https://sdk.apps.thinkingai.io/web/`. To host them yourself, change the URL constants in the template code and the `inject_script` permission.
-- Not supported by the template: `setCustomBucketId`, `customFetchParams` and other experiment SDK options beyond the ones in the init tag.
+- The module files are loaded from the URLs in the table above. To host them yourself, change the URL constants in the template code and the `inject_script` permission. If your site has a Content Security Policy, allow `cdn.jsdelivr.net` in `script-src`. In-app popups also add inline styles and load their images, so `style-src` needs `'unsafe-inline'` and `img-src` the image host; without the styles the popup appears unstyled in the page corner.
+- Not supported by the template: `setCustomBucketId`, `customFetchParams` and other experiment SDK options beyond the ones in the init tag, and the engage SDK's `popupStrategy` (`queue`, `stack`).
 - GTM limits the number of fields per template: it rejected this template at 105 fields (groups included) asking to remove 5, and accepted it at 100. The template is at 100, so a new field must replace or share an existing one.
 
 ### Best practices

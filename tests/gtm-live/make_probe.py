@@ -19,7 +19,7 @@ def between(a, b):
 
 consts = between("const STORAGE_PREFIX = 'te_';", "const INSTANCES_STORAGE_KEY")
 consts += between("const PENDING_QUEUE_KEY", "\n// 운영·실험 모듈:")
-consts += between("const MODULE_BASE_URL", "// =============================================================================\n// 헬퍼 함수들")
+consts += between("const REMOTE_CONFIG_URL", "// =============================================================================\n// 헬퍼 함수들")
 helpers = between("const enableLogging = data.enableLogging;", "function success(message) {") 
 helpers += between("function success(message) {", "\n}\n") + "\n}\n"
 modules = between("// 모듈 SDK 는 분석 SDK 를", "// =============================================================================\n// 이벤트 전송 실행")
@@ -42,6 +42,8 @@ const copyFromDataLayer = require('copyFromDataLayer');
 const makeNumber = require('makeNumber');
 const JSON = require('JSON');
 const queryPermission = require('queryPermission');
+const callLater = require('callLater');
+const getTimestampMillis = require('getTimestampMillis');
 
 const INSTANCE_NAME_DEFAULT = 'ta';
 const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js';
