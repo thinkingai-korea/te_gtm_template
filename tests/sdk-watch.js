@@ -1,8 +1,8 @@
 // SDK 새 버전 점검. GitHub Actions(.github/workflows/sdk-watch.yml)가 매주 부른다.
 //
 // 왜(2026-12-21):
-// - 템플릿은 분석 SDK 를 버전 없는 jsdelivr 주소로 불러온다. 고객 사이트는 새 버전을 시험 없이 바로 받으므로,
-//   jsdelivr 가 내주는 버전이 바뀌면 템플릿 시험(tests/browser-harness.js)을 돌려 결과를 알린다.
+// - 템플릿은 분석 SDK 를 버전 고정 jsdelivr 주소로 불러온다(2026-12-28 부터. 버전 없는 주소는 2.7.2 에서 깨졌다).
+//   본사 문서의 최신 버전이 고정 버전보다 높으면 알리고, 고정 버전이 sdk-tested.json 과 다르면 템플릿 시험을 돌린다.
 // - 운영 클라이언트 트리거·A/B 실험·구성 센터 웹 SDK 는 npm 에 없어 회사 서버(sdk.apps.thinkingai.io)에
 //   버전을 고정해 둔다. 본사 문서 쪽의 [최신 버전]·다운로드 링크가 템플릿 버전보다 높으면 알린다.
 //
@@ -100,6 +100,39 @@ function analyticsState(served, tested) {
   return { served, tested, changed: Boolean(served) && served !== tested };
 }
 
+// 템플릿이 고정한 분석 SDK 보다 새 버전이 문서에 있으면 알린다(고정했으므로 고객 사이트에는 저절로 가지 않는다)
+function analyticsNewVersionFinding(state) {
+  if (!state.served || !state.docs || compareVersions(state.docs, state.served) <= 0) return null;
+  return {
+    title: `분석 SDK 새 버전: ${state.docs} (템플릿은 ${state.served})`,
+    dedupe: 'all',
+    body: [
+      `본사 문서의 분석 SDK 최신 버전이 ${state.docs} 입니다. 템플릿은 ${state.served} 으로 고정돼 있어 고객 사이트에는 새 버전이 저절로 가지 않습니다.`,
+      `- 문서: ${DOCS_PAGE}${SDKS.analytics.code}`,
+      '',
+      '올리는 순서',
+      '1. 업데이트 로그에서 바뀐 점을 보고, jsdelivr 의 그 버전에 `thinkingdata.umd.min.js` 가 있는지 확인합니다.',
+      '2. template.tpl 의 `SDK_URL_DEFAULT` · `sdkUrl` 기본값 · `inject_script` 권한, `tests/browser-harness.js` 의 `SDK_URL_PINNED`, `tests/gtm-live/make_probe.py`, `tests/sdk-tested.json` 을 함께 바꾸고 시험을 돌립니다.',
+      '3. 지금까지의 고정 주소도 이미 만든 태그에 저장돼 있으니 새 주소로 바꿔 부르게 합니다(`SDK_URL_LEGACY` 를 다루는 곳).',
+      '4. template.tpl 을 커밋한 뒤 그 커밋 번호로 metadata.yaml 맨 위 sha·changeNotes 를 따로 커밋합니다.',
+    ].join('\n'),
+  };
+}
+
+// 주소를 고정한 뒤로 새 버전을 알 곳은 본사 문서뿐이다. 문서를 못 읽으면 조용히 지나가지 않고 알린다
+function analyticsDocsUnknownFinding(doc) {
+  if (doc && doc.version) return null;
+  return {
+    title: 'SDK 버전 점검: 문서에서 analytics 버전을 못 읽음',
+    dedupe: 'open',
+    body: [
+      `본사 문서 ${DOCS_PAGE}${SDKS.analytics.code} 에서 분석 SDK 버전을 읽지 못해 새 버전이 나왔는지 알 수 없습니다.`,
+      `이유: ${doc && doc.error ? doc.error : '문서는 받았지만 [최신 버전] 줄과 다운로드 링크가 없음'}`,
+      '네트워크 오류면 다음 주 점검에서 다시 봅니다. 문서 모양이 바뀌었으면 `tests/sdk-watch.js` 의 읽는 방법을 고쳐 주세요. 이 이슈를 닫은 뒤에도 계속 못 읽으면 새 이슈가 생깁니다.',
+    ].join('\n\n'),
+  };
+}
+
 function analyticsUnknownFinding(served, reason) {
   if (served) return null;
   return {
@@ -119,12 +152,11 @@ function analyticsFinding(state, exitCode, log) {
   const failed = all.filter((l) => /^FAIL\b/.test(l));
   const tail = all.slice(-40).join('\n');
   const lines = [
-    `jsdelivr 가 템플릿 기본 주소로 내주는 분석 SDK 가 ${state.served} 입니다(마지막으로 시험한 버전 ${state.tested}, 본사 문서 최신 ${state.docs || '알 수 없음'}).`,
-    '고객 사이트도 같은 주소를 쓰므로 이미 이 버전을 받고 있습니다.',
+    `템플릿이 불러오는 분석 SDK 가 ${state.served} 입니다(마지막으로 시험한 버전 ${state.tested}, 본사 문서 최신 ${state.docs || '알 수 없음'}).`,
     '',
     ok
       ? `템플릿 시험(\`tests/browser-harness.js\`)이 모두 통과했습니다. \`tests/sdk-tested.json\` 을 ${state.served} 로 바꾸면 이 점검이 다음 버전까지 조용해집니다.`
-      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 급히 이전 버전으로 돌려야 하면 그 버전 파일을 회사 서버 `https://sdk.apps.thinkingai.io/web/` 아래에 올리고, 초기화 태그의 [📦 SDK CDN URL] 칸을 그 주소로 바꾸면 됩니다(이 주소는 템플릿 권한 안이라 템플릿을 고치지 않아도 됩니다). jsdelivr 의 버전 고정 주소(`@x.y.z`)는 권한 밖이라 쓸 수 없습니다.',
+      : '템플릿 시험이 실패했습니다. 아래 로그를 보고 바로 확인해 주세요. 급히 이전 버전으로 돌려야 하면 그 버전 파일을 회사 서버 `https://sdk.apps.thinkingai.io/web/` 아래에 올리고, 초기화 태그의 [📦 SDK CDN URL] 칸을 그 주소로 바꾸면 됩니다(이 주소는 템플릿 권한 안이라 템플릿을 고치지 않아도 됩니다). jsdelivr 주소는 템플릿에 고정한 주소 말고는 권한 밖이라 쓸 수 없습니다.',
     '',
     ...(failed.length ? ['실패한 시험', '```', ...failed, '```', ''] : []),
     '로그 끝',
@@ -193,6 +225,10 @@ async function check(outDir) {
   const findings = moduleFindings(v.modules, docs);
   const unknown = analyticsUnknownFinding(served, sv.error);
   if (unknown) findings.push(unknown);
+  const docsUnknown = analyticsDocsUnknownFinding(docs.analytics);
+  if (docsUnknown) findings.push(docsUnknown);
+  const newer = analyticsNewVersionFinding(a);
+  if (newer) findings.push(newer);
   writeFindings(outDir, findings);
   fs.writeFileSync(path.join(outDir, 'state.json'), JSON.stringify({ template: v, docs, analytics: a }, null, 2));
   console.error(JSON.stringify({ template: v.modules, docs, analytics: a, findings: findings.map((f) => f.title) }, null, 2));
@@ -208,7 +244,7 @@ function analytics(exitCode, logFile, outDir) {
   writeFindings(outDir, [analyticsFinding(state, exitCode, log)]);
 }
 
-module.exports = { compareVersions, parseDocVersion, parseTemplateVersions, moduleFindings, analyticsState, analyticsUnknownFinding, analyticsFinding, writeFindings };
+module.exports = { compareVersions, parseDocVersion, parseTemplateVersions, moduleFindings, analyticsState, analyticsNewVersionFinding, analyticsDocsUnknownFinding, analyticsUnknownFinding, analyticsFinding, writeFindings };
 
 if (require.main === module) {
   const [cmd, ...args] = process.argv.slice(2);

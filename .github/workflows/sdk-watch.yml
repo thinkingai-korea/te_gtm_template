@@ -1,6 +1,6 @@
 # SDK new version watch (weekly, Monday 10:00 KST)
-# - Analytics SDK: the template loads the unversioned jsdelivr URL, so customer sites get new versions right away.
-#   When the version jsdelivr serves differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
+# - Analytics SDK: the template pins a version on jsdelivr. When the official docs list a newer version, open an issue.
+#   When the pinned version differs from tests/sdk-tested.json, run the template tests and open an issue with the result.
 # - Engage (TDStrategy) / A/B experiment (TDExperiment) / remote config (TDRemoteConfig) web SDKs are pinned on sdk.apps.thinkingai.io.
 #   When the official docs list a newer version, open an issue.
 # New-version issues are not created again if one with the same title exists (open or closed). Read-failure issues are skipped only while one is open,

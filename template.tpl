@@ -215,7 +215,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "sdkUrl",
         "displayName": "📦 SDK CDN URL (선택사항)",
         "simpleValueType": true,
-        "defaultValue": "https://cdn.jsdelivr.net/npm/thinkingdata-browser",
+        "defaultValue": "https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js",
         "help": "🔧 자체 호스팅 SDK를 사용하거나 다른 CDN을 사용할 경우에만 변경하세요. \u003cbr\u003e💡 대부분의 경우 기본값을 유지하세요.",
         "valueValidators": [
           {
@@ -1638,7 +1638,11 @@ const queryPermission = require('queryPermission');
 // =============================================================================
 // 상수 정의
 // =============================================================================
-const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
+// 분석 SDK 는 버전과 파일 이름까지 고정한다. 버전 없는 주소는 npm 패키지의 기본 파일이 바뀌면 깨진다
+// (2026-12-25 thinkingdata-browser 2.7.2 의 기본 파일이 CommonJS 로 바뀌어 브라우저에서 초기화가 안 됐다).
+const SDK_URL_DEFAULT = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js';
+// v2.3.1 까지의 기본 주소. 이미 만든 태그에는 이 값이 저장돼 있어 고정 주소로 바꿔 불러온다.
+const SDK_URL_LEGACY = 'https://cdn.jsdelivr.net/npm/thinkingdata-browser';
 const SERVER_URL_DEFAULT = 'https://te-receiver-naver.thinkingdata.kr/sync_js';
 const INSTANCE_NAME_DEFAULT = 'ta';
 const SUB_INSTANCE_NAME = 'gtmSub';
@@ -1865,7 +1869,7 @@ function initializeTE() {
     return;
   }
   
-  const sdkUrl = data.sdkUrl || SDK_URL_DEFAULT;
+  const sdkUrl = !data.sdkUrl || data.sdkUrl === SDK_URL_LEGACY ? SDK_URL_DEFAULT : data.sdkUrl;
   // 권한 밖 주소면 injectScript 가 권한 오류로 멈춰 콜백이 불리지 않는다 — [받는 중] 표시를 켜기 전에 거른다
   if (!queryPermission('inject_script', sdkUrl)) {
     fail('SDK URL is not allowed by the template permissions (inject_script): ' + sdkUrl);
@@ -4570,7 +4574,7 @@ ___WEB_PERMISSIONS___
             "listItem": [
               {
                 "type": 1,
-                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-browser"
+                "string": "https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js"
               },
               {
                 "type": 1,

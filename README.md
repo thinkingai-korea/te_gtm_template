@@ -18,8 +18,8 @@ Instead of separate initialization and event tags, one template covers SDK initi
 - **🎨 UX**: emoji-coded categories, collapsible groups, field hints with examples, input validation
 
 ## 📌 Status
-- Stable. Template version **2.3.1** (see [metadata.yaml](metadata.yaml) change notes).
-- Last commit: 2026-12-20.
+- Stable. Template version **2.3.2** (see [metadata.yaml](metadata.yaml) change notes).
+- Last commit: 2026-12-28.
 - Compatible with Thinking Engine JavaScript SDK `thinkingdata-browser` v2.x (`ta_pageview` requires v2.4.0+, `ta_page_click` requires v2.5.0+).
 
 ## 🛠️ Quick Start
@@ -167,7 +167,7 @@ Limits:
 
 ### Troubleshooting
 - **"SDK not found"**: the tracking tag fired before the init tag started, or after the SDK failed to load. Fire the init tag on the Initialization trigger; instance names must match; check App ID and server URL. Tags that fire while the SDK is downloading are queued, not failed (v2.3.1+).
-- **"SDK URL is not allowed by the template permissions"** (init tag fails): the template may only load the default SDK URL `https://cdn.jsdelivr.net/npm/thinkingdata-browser`. Keep the default.
+- **"SDK URL is not allowed by the template permissions"** (init tag fails): the template may only load the default SDK URL `https://cdn.jsdelivr.net/npm/thinkingdata-browser@2.7.2/thinkingdata.umd.min.js` (and files under `https://sdk.apps.thinkingai.io/web/`). Keep the default. Tags saved with the old default `https://cdn.jsdelivr.net/npm/thinkingdata-browser` load the pinned URL automatically (v2.3.2+).
 - **Permission error on the instance name** (the init tag never finishes): the template's permissions allow only `ta` for the init tag, and `ta` or `thinkingdata` for other tags. Keep the default `ta`.
 - **`te_experiment_ready` never fires**: the remote config request failed (HTTP error, network, ad blocker). See the time-limit advice above.
 - **Events not appearing**: check the network tab for successful requests, check event naming, enable debug logging.

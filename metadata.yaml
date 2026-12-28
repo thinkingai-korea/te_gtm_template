@@ -1,9 +1,14 @@
 homepage: "https://thinkingai.io"
 documentation: "https://docs.apps.thinkingai.io/?code=ext_gtm"
 versions:
-  - sha: 2c2a5b831b6229cdbed00a865bead14ba97b64ce
+  - sha: 49e3527c4965e1dce52a2bcfba3006c690e07e8c
     changeNotes: |
-      ## 🚀 ThinkingAI Agentic Engine Web SDK v2.3.1
+      ## 🚀 ThinkingAI Agentic Engine Web SDK v2.3.2
+
+      ### 🐛 v2.3.2
+      - **Analytics SDK no longer breaks when the npm package changes its default file**: the init tag loaded the unversioned jsdelivr URL, and since thinkingdata-browser 2.7.2 (2026-12-25) that URL serves a CommonJS file, so the SDK was not initialized in browsers ("module is not defined") while the init tag still reported success. The template now loads the pinned browser file thinkingdata-browser@2.7.2/thinkingdata.umd.min.js.
+      - Tags saved with the old default SDK CDN URL load the pinned URL automatically; no tag edit is needed.
+      - Permission change: inject_script allows the pinned jsdelivr URL instead of the unversioned one.
 
       ### 🐛 v2.3.1
       - **Tracking tags no longer fail while the SDK is downloading**: until v2.3.0 a tracking tag that fired after the init tag started but before the SDK finished loading (for example a purchase event on page load) failed with "SDK not found" and the event was lost. Such calls are now queued and sent in firing order right after the SDK is initialized, before the engage and experiment modules are attached (so a queued login is in place when experiment values are fetched). Queued events get the time they are sent. If the SDK fails to load, the queue is dropped. Tags that fire before any init tag has started still fail as before.
